@@ -1,0 +1,17 @@
+Customer Review — Product: CloudSync Pro (submitted via support portal)
+
+Rating: 2/5
+
+I've been using CloudSync Pro for about three months now and I'm really disappointed.
+The initial setup was a nightmare — took me four hours to get it syncing properly,
+and support was nearly useless. The documentation is outdated and half the screenshots
+don't match the current UI.
+
+On the positive side, once it's actually working, the sync speed is genuinely impressive.
+Files under 100MB sync almost instantly, which is better than Dropbox in my experience.
+
+But the mobile app crashes constantly on iOS 17 — this is a known bug that's been open
+for six months with no fix in sight. I've lost work twice because of it.
+
+I would not recommend this to anyone until they fix the iOS stability issues and overhaul
+their onboarding experience. The core technology is solid but the product feels half-baked.

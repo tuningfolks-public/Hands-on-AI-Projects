@@ -1,0 +1,26 @@
+INVOICE
+
+Invoice #1042
+Date: January 5, 2025
+Due Date: January 20, 2025
+
+From:
+Acme Software Solutions
+123 Tech Lane, San Francisco, CA 94105
+
+To:
+GlobalCorp Inc.
+456 Enterprise Blvd, New York, NY 10001
+
+Line Items:
+- Software License (Annual)     $3,500.00
+- Implementation Support        $500.00
+- Training Session (4 hours)    $250.00
+
+Subtotal: $4,250.00
+Tax (0%): $0.00
+Total Due: $4,250.00
+
+Payment Terms: Net 15
+Please make checks payable to Acme Software Solutions
+or wire transfer to account ending in 4821.

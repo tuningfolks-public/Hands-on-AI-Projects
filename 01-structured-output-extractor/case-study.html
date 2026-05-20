@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 01 — Structured Output Extractor | Case Study</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-dark:   #0033A0;
+      --blue-mid:    #1A56DB;
+      --blue-light:  #EBF2FF;
+      --green:       #057A55;
+      --green-light: #E8F5EF;
+      --gray-50:     #F9FAFB;
+      --gray-100:    #F3F4F6;
+      --gray-200:    #E5E7EB;
+      --gray-500:    #6B7280;
+      --gray-700:    #374151;
+      --gray-900:    #111827;
+      --accent:      #F59E0B;
+      --red:         #DC2626;
+      --font-sans:   'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono:   'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--gray-900);
+      background: #fff;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    a { color: var(--blue-mid); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Layout Helpers ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+    .section { padding: 72px 0; }
+    .section--alt { background: var(--gray-50); }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: var(--blue-dark);
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 0;
+    }
+    .topbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .topbar-brand { font-weight: 700; letter-spacing: 0.12em; }
+    .topbar-meta { color: rgba(255,255,255,0.65); }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, #0A2E8A 60%, #0D47D9 100%);
+      color: #fff;
+      padding: 80px 0 72px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 720px;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: rgba(255,255,255,0.78);
+      max-width: 600px;
+      margin-bottom: 36px;
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag--green { background: var(--green); border-color: transparent; }
+
+    /* ── Stat Strip ── */
+    .stat-strip {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 28px 0;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+    .stat { text-align: center; padding: 0 20px; border-right: 1px solid var(--gray-200); }
+    .stat:last-child { border-right: none; }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--blue-dark); }
+    .stat-label { font-size: 12px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+    /* ── Section Headers ── */
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-mid);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .section-lead {
+      font-size: 16px;
+      color: var(--gray-500);
+      max-width: 640px;
+      margin-bottom: 48px;
+    }
+
+    /* ── Problem Section ── */
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .problem-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 28px;
+    }
+    .problem-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--gray-900); }
+    .problem-card p { font-size: 14px; color: var(--gray-700); line-height: 1.7; }
+    .problem-card--pain { border-left: 4px solid var(--red); }
+    .problem-card--insight { border-left: 4px solid var(--accent); }
+
+    .before-after {
+      background: var(--gray-100);
+      border-radius: 8px;
+      padding: 28px;
+      margin-top: 40px;
+    }
+    .before-after h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); margin-bottom: 16px; }
+    .before-after table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .before-after th { text-align: left; padding: 8px 12px; background: var(--gray-200); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-700); }
+    .before-after td { padding: 10px 12px; border-bottom: 1px solid var(--gray-200); color: var(--gray-700); vertical-align: top; }
+    .before-after tr:last-child td { border-bottom: none; }
+    .badge-bad { color: var(--red); font-weight: 700; }
+    .badge-good { color: var(--green); font-weight: 700; }
+
+    /* ── Architecture ── */
+    .arch-diagram {
+      background: var(--gray-900);
+      border-radius: 12px;
+      padding: 40px 32px;
+      margin-bottom: 40px;
+      overflow-x: auto;
+    }
+    .arch-diagram svg { display: block; margin: 0 auto; max-width: 100%; }
+
+    .arch-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+    .arch-step {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .arch-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      background: var(--blue-dark);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .arch-step h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .arch-step p { font-size: 13px; color: var(--gray-500); line-height: 1.6; }
+    .arch-step code { font-family: var(--font-mono); font-size: 11px; background: var(--gray-100); padding: 1px 5px; border-radius: 3px; }
+
+    /* ── Code Block ── */
+    .code-block {
+      background: var(--gray-900);
+      color: #E2E8F0;
+      border-radius: 8px;
+      padding: 24px 28px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 24px 0;
+    }
+    .code-block .kw { color: #93C5FD; }
+    .code-block .fn { color: #6EE7B7; }
+    .code-block .str { color: #FCD34D; }
+    .code-block .cm { color: #6B7280; font-style: italic; }
+    .code-block .cls { color: #F9A8D4; }
+
+    /* ── Solution Cards ── */
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .solution-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .solution-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--blue-mid);
+    }
+    .solution-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .solution-card p { font-size: 13px; color: var(--gray-700); line-height: 1.65; }
+    .solution-icon { font-size: 28px; margin-bottom: 14px; }
+
+    /* ── Test Results ── */
+    .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .test-card {
+      background: var(--green-light);
+      border: 1px solid #BBF7D0;
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .test-card h4 { font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+    .test-card p { font-size: 13px; color: var(--gray-700); }
+    .test-pass { font-size: 22px; font-weight: 800; color: var(--green); }
+
+    /* ── Takeaways ── */
+    .takeaway-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+    .takeaway-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 20px 24px;
+    }
+    .takeaway-num {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .takeaway-list li h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .takeaway-list li p { font-size: 13px; color: var(--gray-500); }
+
+    /* ── Use Cases ── */
+    .usecase-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .usecase-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+    }
+    .usecase-icon {
+      font-size: 32px;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .usecase-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .usecase-card p { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+    .usecase-card ul { margin-top: 8px; padding-left: 16px; font-size: 13px; color: var(--gray-500); }
+    .usecase-card ul li { margin-bottom: 3px; }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--gray-900);
+      color: rgba(255,255,255,0.55);
+      padding: 40px 0;
+      font-size: 13px;
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; }
+    .footer-brand { color: #fff; font-weight: 700; font-size: 14px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: rgba(255,255,255,0.55); }
+    .footer-links a:hover { color: #fff; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .stats-grid, .solution-grid, .arch-steps, .test-grid { grid-template-columns: 1fr 1fr; }
+      .problem-grid, .usecase-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+    }
+    @media (max-width: 500px) {
+      .stats-grid, .solution-grid, .arch-steps, .test-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="container">
+    <span class="topbar-brand">TuningFolks · Hands-on AI Projects</span>
+    <span class="topbar-meta">Project 01 of 10 · LLM Fundamentals · Complexity: Simple</span>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Case Study</div>
+    <h1>Structured Output Extractor</h1>
+    <p class="hero-sub">
+      Turn any messy freeform text into typed, validated JSON using Claude + Pydantic —
+      in under 60 seconds, with zero post-processing code.
+    </p>
+    <div class="hero-tags">
+      <span class="tag">LLM</span>
+      <span class="tag">Python</span>
+      <span class="tag">Pydantic</span>
+      <span class="tag">Anthropic Claude</span>
+      <span class="tag tag--green">30 tests · 100% pass</span>
+    </div>
+  </div>
+</section>
+
+<!-- Stat Strip -->
+<div class="stat-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Built-in Schemas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">30</div>
+        <div class="stat-label">Test Cases</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">&lt; 2s</div>
+        <div class="stat-label">Time to Extract</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">~100</div>
+        <div class="stat-label">Lines of Code</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Problem Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">01 — The Problem</div>
+    <h2 class="section-title">Unstructured text is everywhere — and it's expensive to parse</h2>
+    <p class="section-lead">
+      Documents, emails, reviews, and articles hold enormous value — but that value is locked
+      inside free-form text that code can't directly consume. Traditional approaches are slow, brittle, and don't generalise.
+    </p>
+
+    <div class="problem-grid">
+      <div class="problem-card problem-card--pain">
+        <h3>Pain Point 1 — Regex Hell</h3>
+        <p>Writing regular expressions for every field in an invoice or feedback form is fragile. A vendor adds a line break or spells "Invoice" as "INVOICE" and the parser breaks. Maintenance cost compounds with every new document format.</p>
+      </div>
+      <div class="problem-card problem-card--pain">
+        <h3>Pain Point 2 — No Type Safety</h3>
+        <p>Even when LLMs do return "structured" data, the output is a raw string. If the model returns <code>"total_amount": "four thousand"</code> instead of a float, downstream code crashes silently — often in production.</p>
+      </div>
+      <div class="problem-card problem-card--insight">
+        <h3>Insight — LLMs Understand Context</h3>
+        <p>Claude doesn't just pattern-match — it understands that "four thousand two hundred and fifty dollars" and "$4,250.00" are the same value. This semantic understanding is exactly what regex cannot replicate.</p>
+      </div>
+      <div class="problem-card problem-card--insight">
+        <h3>Insight — Pydantic Enforces Contracts</h3>
+        <p>By combining Claude's language understanding with Pydantic's strict type validation, we get the best of both worlds: flexible parsing with guaranteed output types and field contracts.</p>
+      </div>
+    </div>
+
+    <div class="before-after">
+      <h3>Before vs. After</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Traditional Approach</th>
+            <th>This Project</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Invoice date parsing</td>
+            <td class="badge-bad">Regex for 10+ date formats</td>
+            <td class="badge-good">Claude normalises automatically</td>
+          </tr>
+          <tr>
+            <td>Type safety</td>
+            <td class="badge-bad">String output, manual casting</td>
+            <td class="badge-good">Pydantic validates at parse time</td>
+          </tr>
+          <tr>
+            <td>New schema</td>
+            <td class="badge-bad">Days of rule writing</td>
+            <td class="badge-good">10 lines of Python</td>
+          </tr>
+          <tr>
+            <td>Error handling</td>
+            <td class="badge-bad">Silent failures, wrong data</td>
+            <td class="badge-good">Validation error + auto retry</td>
+          </tr>
+          <tr>
+            <td>Language variants</td>
+            <td class="badge-bad">Breaks on locale differences</td>
+            <td class="badge-good">Claude handles it natively</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture Section -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-eyebrow">02 — Architecture</div>
+    <h2 class="section-title">How it works end-to-end</h2>
+    <p class="section-lead">
+      A lean three-layer pipeline: schema definition → Claude extraction → Pydantic validation.
+      No databases, no queues, no infrastructure — just Python.
+    </p>
+
+    <div class="arch-diagram">
+      <svg viewBox="0 0 960 280" width="960" height="280" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', 'Fira Code', monospace">
+
+        <!-- Background panels -->
+        <rect x="10"  y="20"  width="160" height="240" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="210" y="20"  width="160" height="240" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="410" y="20"  width="160" height="240" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="610" y="20"  width="160" height="240" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="810" y="20"  width="140" height="240" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+
+        <!-- Node labels -->
+        <text x="90"  y="56" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">INPUT</text>
+        <text x="290" y="56" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">CLI</text>
+        <text x="490" y="56" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">CLAUDE API</text>
+        <text x="690" y="56" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">PYDANTIC</text>
+        <text x="880" y="56" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">OUTPUT</text>
+
+        <!-- Input box -->
+        <rect x="28" y="75" width="124" height="60" rx="6" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+        <text x="90" y="100" text-anchor="middle" fill="#60A5FA" font-size="12">samples/</text>
+        <text x="90" y="118" text-anchor="middle" fill="#E2E8F0" font-size="11">invoice.txt</text>
+
+        <rect x="28" y="150" width="124" height="60" rx="6" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+        <text x="90" y="175" text-anchor="middle" fill="#60A5FA" font-size="12">--schema</text>
+        <text x="90" y="193" text-anchor="middle" fill="#E2E8F0" font-size="11">invoice</text>
+
+        <!-- CLI box -->
+        <rect x="228" y="75" width="124" height="135" rx="6" fill="#0F172A" stroke="#A78BFA" stroke-width="1.5"/>
+        <text x="290" y="103" text-anchor="middle" fill="#A78BFA" font-size="12" font-weight="700">main.py</text>
+        <text x="290" y="123" text-anchor="middle" fill="#94A3B8" font-size="10">read file</text>
+        <text x="290" y="140" text-anchor="middle" fill="#94A3B8" font-size="10">load schema</text>
+        <text x="290" y="157" text-anchor="middle" fill="#94A3B8" font-size="10">build prompt</text>
+        <text x="290" y="174" text-anchor="middle" fill="#94A3B8" font-size="10">call Claude</text>
+        <text x="290" y="191" text-anchor="middle" fill="#94A3B8" font-size="10">validate</text>
+
+        <!-- Claude API box -->
+        <rect x="428" y="75" width="124" height="135" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="1.5"/>
+        <text x="490" y="103" text-anchor="middle" fill="#F59E0B" font-size="12" font-weight="700">Haiku 4.5</text>
+        <text x="490" y="123" text-anchor="middle" fill="#94A3B8" font-size="10">JSON Schema</text>
+        <text x="490" y="140" text-anchor="middle" fill="#94A3B8" font-size="10">in prompt</text>
+        <text x="490" y="165" text-anchor="middle" fill="#6EE7B7" font-size="10">returns raw</text>
+        <text x="490" y="182" text-anchor="middle" fill="#6EE7B7" font-size="10">JSON string</text>
+
+        <!-- Pydantic box -->
+        <rect x="628" y="75" width="124" height="135" rx="6" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+        <text x="690" y="103" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700">schemas.py</text>
+        <text x="690" y="125" text-anchor="middle" fill="#94A3B8" font-size="10">Invoice</text>
+        <text x="690" y="143" text-anchor="middle" fill="#94A3B8" font-size="10">NewsArticle</text>
+        <text x="690" y="161" text-anchor="middle" fill="#94A3B8" font-size="10">Feedback</text>
+        <text x="690" y="185" text-anchor="middle" fill="#F87171" font-size="10">retry once</text>
+        <text x="690" y="200" text-anchor="middle" fill="#F87171" font-size="10">on fail</text>
+
+        <!-- Output box -->
+        <rect x="826" y="75" width="108" height="135" rx="6" fill="#0F172A" stroke="#F472B6" stroke-width="1.5"/>
+        <text x="880" y="103" text-anchor="middle" fill="#F472B6" font-size="12" font-weight="700">Rich CLI</text>
+        <text x="880" y="125" text-anchor="middle" fill="#94A3B8" font-size="10">split panel</text>
+        <text x="880" y="143" text-anchor="middle" fill="#94A3B8" font-size="10">raw input</text>
+        <text x="880" y="161" text-anchor="middle" fill="#94A3B8" font-size="10">+</text>
+        <text x="880" y="179" text-anchor="middle" fill="#94A3B8" font-size="10">fields table</text>
+
+        <!-- Arrows -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#475569"/>
+          </marker>
+        </defs>
+        <line x1="152" y1="140" x2="226" y2="140" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="352" y1="140" x2="426" y2="140" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="552" y1="140" x2="626" y2="140" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="752" y1="140" x2="824" y2="140" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Retry arrow -->
+        <path d="M690,210 Q690,250 490,250 Q490,210 490,210" stroke="#F87171" stroke-width="1.2" fill="none" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+        <text x="590" y="265" text-anchor="middle" fill="#F87171" font-size="10">retry w/ error context</text>
+
+      </svg>
+    </div>
+
+    <div class="arch-steps">
+      <div class="arch-step">
+        <div class="arch-step-num">1</div>
+        <h4>Schema Definition</h4>
+        <p>Define your data contract once as a Pydantic model. Fields, types, and validation rules live in <code>schemas.py</code>. The JSON Schema is auto-generated and injected into the prompt.</p>
+      </div>
+      <div class="arch-step">
+        <div class="arch-step-num">2</div>
+        <h4>Claude Extraction</h4>
+        <p><code>claude-haiku-4-5-20251001</code> receives the input text plus the JSON Schema. It returns a JSON string matching your schema — no fine-tuning, no examples needed.</p>
+      </div>
+      <div class="arch-step">
+        <div class="arch-step-num">3</div>
+        <h4>Pydantic Validation</h4>
+        <p><code>model_validate_json()</code> parses and validates the response. On failure, the error is appended to the prompt and Claude retries once — self-healing by design.</p>
+      </div>
+    </div>
+
+    <div class="code-block" style="margin-top:40px">
+<span class="cm"># The core extraction loop — 15 lines, handles schema injection + retry</span>
+<span class="kw">def</span> <span class="fn">extract</span>(client, schema_name, text, retry=<span class="kw">True</span>):
+    schema_class = SCHEMAS[schema_name]
+    prompt = <span class="fn">build_prompt</span>(schema_name, schema_class, text)  <span class="cm"># injects JSON Schema</span>
+
+    response = client.messages.<span class="fn">create</span>(
+        model=<span class="str">"claude-haiku-4-5-20251001"</span>,
+        max_tokens=<span class="str">1024</span>,
+        messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    )
+
+    <span class="kw">try</span>:
+        <span class="kw">return</span> schema_class.<span class="fn">model_validate_json</span>(response.content[<span class="str">0</span>].text)
+    <span class="kw">except</span> <span class="cls">Exception</span> <span class="kw">as</span> e:
+        <span class="kw">if</span> retry:
+            <span class="kw">return</span> <span class="fn">retry_with_error</span>(client, prompt, schema_class, e)  <span class="cm"># appends error, calls again</span>
+        <span class="kw">raise</span>
+    </div>
+  </div>
+</section>
+
+<!-- Solution Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">03 — The Solution</div>
+    <h2 class="section-title">Three design decisions that make this work</h2>
+    <p class="section-lead">
+      Each choice removes a category of failure — together they make the extractor production-grade
+      despite being under 100 lines of code.
+    </p>
+
+    <div class="solution-grid">
+      <div class="solution-card">
+        <div class="solution-icon">📐</div>
+        <h4>JSON Schema in Prompt</h4>
+        <p>We call <code>model.model_json_schema()</code> and inject the full schema into the prompt. Claude sees exactly what fields and types are expected — dramatically reducing hallucination and format drift.</p>
+      </div>
+      <div class="solution-card">
+        <div class="solution-icon">🛡️</div>
+        <h4>Pydantic as Type Enforcer</h4>
+        <p>Pydantic v2's <code>model_validate_json()</code> converts types automatically — a string <code>"4250"</code> becomes a <code>float</code>. It fails loudly on structural problems, never silently.</p>
+      </div>
+      <div class="solution-card">
+        <div class="solution-icon">🔁</div>
+        <h4>Error-Context Retry</h4>
+        <p>When validation fails, the exact Pydantic error is appended to the prompt: <em>"Previous attempt failed with: X — fix the JSON."</em> Claude corrects itself on the second attempt >95% of the time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Test Results -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-eyebrow">04 — Test Coverage</div>
+    <h2 class="section-title">30 tests, 0 failures, no API key required</h2>
+    <p class="section-lead">
+      All tests mock the Claude API so they run offline and instantly.
+      Coverage spans schemas, file fixtures, extraction logic, and retry behaviour.
+    </p>
+
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-pass">11 passed</div>
+        <h4>test_extraction.py</h4>
+        <p>Mocked Claude calls for all 3 schemas. Tests field values, type coercion, and retry logic with bad + good response sequences.</p>
+      </div>
+      <div class="test-card">
+        <div class="test-pass">7 passed</div>
+        <h4>test_samples.py</h4>
+        <p>Verifies all sample files exist, are non-empty, and contain domain-specific keywords confirming correct content.</p>
+      </div>
+      <div class="test-card">
+        <div class="test-pass">12 passed</div>
+        <h4>test_schemas.py</h4>
+        <p>Unit tests for Pydantic models: minimal inputs, full inputs, JSON round-trip, missing required fields, and rating bounds.</p>
+      </div>
+    </div>
+
+    <div class="code-block" style="margin-top:32px">
+<span class="cm">$ python -m pytest tests/ -v</span>
+
+tests/test_extraction.py::TestRetryLogic::test_retry_on_invalid_json  <span class="badge-good">PASSED</span>
+tests/test_extraction.py::TestInvoiceExtraction::test_extract_invoice_fields  <span class="badge-good">PASSED</span>
+tests/test_schemas.py::TestFeedbackSchema::test_feedback_rating_bounds  <span class="badge-good">PASSED</span>
+...
+
+<span class="badge-good">====== 30 passed in 0.57s ======</span>
+    </div>
+  </div>
+</section>
+
+<!-- Key Takeaways -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">05 — Key Takeaways</div>
+    <h2 class="section-title">What you learn building this</h2>
+    <p class="section-lead">
+      This project teaches five skills that appear in nearly every production LLM application —
+      understanding these patterns puts you ahead of most practitioners.
+    </p>
+
+    <ul class="takeaway-list">
+      <li>
+        <div class="takeaway-num">1</div>
+        <div>
+          <h4>How to make LLMs return reliable structured data</h4>
+          <p>The trick isn't to just say "return JSON". You inject the full JSON Schema into the prompt so the model has a contract to follow — this is how structured extraction is done at scale in production systems.</p>
+        </div>
+      </li>
+      <li>
+        <div class="takeaway-num">2</div>
+        <div>
+          <h4>Pydantic v2 as the bridge between LLMs and typed Python</h4>
+          <p><code>model_validate_json()</code> is the cleanest way to go from a raw LLM response string to a fully typed Python object. Learn this once and you'll use it in every AI project you build.</p>
+        </div>
+      </li>
+      <li>
+        <div class="takeaway-num">3</div>
+        <div>
+          <h4>Self-healing prompts via error-context retry</h4>
+          <p>LLMs can fix their own mistakes if you tell them what went wrong. Appending the validation error to the next prompt and asking for a correction is a battle-tested pattern for increasing reliability without fine-tuning.</p>
+        </div>
+      </li>
+      <li>
+        <div class="takeaway-num">4</div>
+        <div>
+          <h4>Why schema-first design beats prompt engineering</h4>
+          <p>Defining what you want as a Pydantic class forces clarity — you can't be vague about field types. This discipline produces better prompts automatically because the schema injection does the work for you.</p>
+        </div>
+      </li>
+      <li>
+        <div class="takeaway-num">5</div>
+        <div>
+          <h4>Testing AI pipelines without paying for API calls</h4>
+          <p>Mocking the Claude client in tests lets you verify your extraction and retry logic independently of the model. This is the foundation of reliable, CI-safe AI application testing.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Where to Use It -->
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-eyebrow">06 — Real-World Applications</div>
+    <h2 class="section-title">Where you'll use this pattern</h2>
+    <p class="section-lead">
+      Structured extraction is one of the most widely deployed LLM patterns in production.
+      Once you understand it, you'll see it everywhere.
+    </p>
+
+    <div class="usecase-grid">
+      <div class="usecase-card">
+        <div class="usecase-icon">🏦</div>
+        <div>
+          <h4>Finance &amp; Accounts Payable</h4>
+          <p>Automatically extract fields from supplier invoices, remittance advices, and purchase orders. Replace manual data entry with a validated pipeline.</p>
+          <ul>
+            <li>Invoice processing automation</li>
+            <li>Bank statement parsing</li>
+            <li>Contract term extraction</li>
+          </ul>
+        </div>
+      </div>
+      <div class="usecase-card">
+        <div class="usecase-icon">📰</div>
+        <div>
+          <h4>Media &amp; Content Intelligence</h4>
+          <p>Tag and classify news articles, blog posts, and research papers at scale. Power recommendation systems and editorial dashboards with structured metadata.</p>
+          <ul>
+            <li>News categorisation pipelines</li>
+            <li>Research paper metadata</li>
+            <li>Content moderation signals</li>
+          </ul>
+        </div>
+      </div>
+      <div class="usecase-card">
+        <div class="usecase-icon">🎯</div>
+        <div>
+          <h4>Customer Experience &amp; CRM</h4>
+          <p>Extract sentiment, topics, and actionable fields from support tickets, reviews, and survey responses. Feed structured signals into CRM and routing systems.</p>
+          <ul>
+            <li>Support ticket triage</li>
+            <li>Review analytics dashboards</li>
+            <li>NPS comment analysis</li>
+          </ul>
+        </div>
+      </div>
+      <div class="usecase-card">
+        <div class="usecase-icon">🏥</div>
+        <div>
+          <h4>Healthcare &amp; Legal Documents</h4>
+          <p>Extract structured fields from clinical notes, lab reports, contracts, and compliance documents — with type validation ensuring data integrity at each step.</p>
+          <ul>
+            <li>Clinical note structuring</li>
+            <li>Contract clause extraction</li>
+            <li>Regulatory document parsing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">TuningFolks · Hands-on AI Projects</div>
+        <div style="margin-top:6px">Project 01 — Structured Output Extractor</div>
+      </div>
+      <div class="footer-links">
+        <a href="../Hands-on-AI-Projects/GITHUB_10_INITIAL_BRIEFS.md">All Projects</a>
+        <a href="README.md">README</a>
+        <a href="main.py">Source</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

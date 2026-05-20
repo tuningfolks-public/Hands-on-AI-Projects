@@ -1,0 +1,21 @@
+Anthropic Releases Claude 3.5 Sonnet, Setting New AI Benchmarks
+
+By Sarah Chen | TechCrunch | June 21, 2024
+
+Anthropic today announced the release of Claude 3.5 Sonnet, its most capable AI model yet,
+claiming it outperforms competitors including OpenAI's GPT-4o and Google's Gemini 1.5 Pro
+on a range of coding, reasoning, and vision tasks.
+
+The new model is available immediately through Anthropic's API and on Claude.ai, with pricing
+kept at the same level as the previous Claude 3 Sonnet. The company says it is twice as fast
+as Claude 3 Opus while being more intelligent.
+
+In benchmark tests, Claude 3.5 Sonnet scored 92% on the graduate-level reasoning benchmark
+GPQA and 73.7% on HumanEval, a coding benchmark. Anthropic also introduced a new feature
+called Artifacts, which lets users generate and interact with code, documents, and web pages
+directly within the chat interface.
+
+The announcement comes amid fierce competition in the AI model market, with major players
+racing to release increasingly capable and cost-efficient models. Analysts view Claude 3.5 Sonnet
+as a significant step forward for Anthropic, which has positioned itself as a safety-focused
+alternative to OpenAI.
