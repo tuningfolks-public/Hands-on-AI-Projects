@@ -1,0 +1,15 @@
+GPT-4 Technical Report — Research Summary
+
+GPT-4, released by OpenAI in March 2023, is a large multimodal model capable of processing both text and image inputs and producing text outputs. The technical report describes capabilities, evaluations, and safety work, though training details such as model size, architecture, and training data are not disclosed.
+
+GPT-4 achieves human-level performance on a wide range of professional and academic benchmarks. It scores in the top 10% on the Uniform Bar Exam, achieves 1410 on the SAT, and passes the USMLE Step 1 medical exam. On MMLU (Massive Multitask Language Understanding), it scores 86.4% across 57 subjects.
+
+The model was trained using Reinforcement Learning from Human Feedback (RLHF), following the process established in InstructGPT. Human trainers ranked model outputs for helpfulness, harmlessness, and honesty, and these preferences were used to fine-tune a reward model, which in turn guided further training via proximal policy optimisation.
+
+GPT-4 includes a vision capability: it can accept images as inputs alongside text, describing their contents, answering questions about them, and interpreting charts and diagrams. This multimodal capacity was not present in GPT-3.5.
+
+Alignment and safety work was central to GPT-4 development. OpenAI spent six months on safety training before release, using adversarial testing by a dedicated red team. The model refuses harmful requests more reliably than predecessors and is less likely to produce toxic outputs. However, the report acknowledges residual risks including hallucination, bias, and potential for misuse.
+
+Predictable scaling was a key finding: the report demonstrates that GPT-4's performance on benchmarks could be reliably predicted from smaller-scale runs, validating Scaling Laws research. This enabled more efficient allocation of training compute.
+
+GPT-4 represents a significant capability jump over GPT-3.5, particularly on complex reasoning, code generation, and instruction following. It was made available through the OpenAI API and integrated into Microsoft's Bing and Azure AI services.

@@ -1,0 +1,9 @@
+text,label
+"I was charged twice for my subscription this month. My card ending in 4821 was debited $29.99 on the 1st and again on the 3rd. Please refund the duplicate charge.",Billing
+"My invoice from last quarter shows a $150 fee I don't recognise. Can you explain what 'Platform Overage' means and why I was charged?",Billing
+"The app crashes every time I try to export a report to PDF. I'm on Windows 11 and version 4.2.1. It worked fine last week.",Technical
+"I can't connect to the API. I'm getting a 401 Unauthorized error even though my API key is correct. I've regenerated it twice and the problem persists.",Technical
+"My order #ORD-8821 was supposed to arrive by Tuesday but tracking still shows 'In Transit' and it's now Friday. Can you check what's happening?",Shipping
+"I ordered two items but only one arrived in the box. The packing slip shows both were included. The missing item is the blue hoodie in size M.",Shipping
+"I need to return a laptop stand I bought last week. It's not compatible with my desk setup. How do I get a return label?",Returns
+"I received the wrong colour for the phone case I ordered. I ordered black but got white. I'd like to exchange it or get a refund.",Returns

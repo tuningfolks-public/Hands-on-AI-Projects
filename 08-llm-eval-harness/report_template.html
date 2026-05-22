@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LLM Eval Report — {{ model }}</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0F172A; color: #E2E8F0; margin: 0; padding: 0; }
+    .header { background: #1E293B; padding: 32px 40px; border-bottom: 1px solid #334155; }
+    .header h1 { font-size: 24px; font-weight: 800; margin: 0 0 6px; color: #F8FAFC; }
+    .header .meta { font-size: 13px; color: #94A3B8; }
+    .container { max-width: 960px; margin: 0 auto; padding: 40px; }
+    .score-hero { text-align: center; padding: 40px 0; }
+    .score-big { font-size: 72px; font-weight: 900; color: #34D399; line-height: 1; }
+    .score-label { font-size: 14px; color: #94A3B8; margin-top: 8px; }
+    .section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; margin: 40px 0 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 10px 16px; background: #1E293B; color: #94A3B8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    td { padding: 12px 16px; border-bottom: 1px solid #1E293B; vertical-align: top; }
+    tr:hover td { background: #1E293B; }
+    .bar-wrap { background: #1E293B; border-radius: 4px; height: 8px; width: 140px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
+    .bar { height: 100%; border-radius: 4px; background: #34D399; }
+    .bar.low { background: #F87171; }
+    .bar.mid { background: #FBBF24; }
+    .pass { color: #34D399; font-weight: 700; }
+    .fail { color: #F87171; font-weight: 700; }
+    .example-card { background: #1E293B; border-radius: 8px; padding: 20px; margin-bottom: 12px; border-left: 4px solid #334155; }
+    .example-card.best { border-left-color: #34D399; }
+    .example-card.worst { border-left-color: #F87171; }
+    .example-card .prompt { font-size: 13px; color: #CBD5E1; margin-bottom: 8px; }
+    .example-card .score-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #0F172A; }
+    .example-card .reason { font-size: 12px; color: #64748B; margin-top: 6px; font-style: italic; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="container" style="padding: 0">
+    <h1>LLM Evaluation Report</h1>
+    <div class="meta">Model: <strong>{{ model }}</strong> &nbsp;·&nbsp; Run date: {{ run_date }} &nbsp;·&nbsp; {{ total }} test cases</div>
+  </div>
+</div>
+<div class="container">
+
+  <div class="score-hero">
+    <div class="score-big">{{ "%.0f"|format(overall_score * 100) }}%</div>
+    <div class="score-label">Overall Score &nbsp;·&nbsp; Pass rate (≥0.7): <strong class="pass">{{ "%.0f"|format(pass_rate * 100) }}%</strong></div>
+  </div>
+
+  <div class="section-title">Results by Category</div>
+  <table>
+    <thead><tr><th>Category</th><th>Cases</th><th>Avg Score</th><th>Pass Rate</th></tr></thead>
+    <tbody>
+    {% for cat in categories %}
+    <tr>
+      <td>{{ cat.name }}</td>
+      <td>{{ cat.count }}</td>
+      <td>
+        {{ "%.2f"|format(cat.avg_score) }}
+        <span class="bar-wrap"><span class="bar {% if cat.avg_score < 0.5 %}low{% elif cat.avg_score < 0.7 %}mid{% endif %}" style="width:{{ (cat.avg_score * 100)|int }}%"></span></span>
+      </td>
+      <td class="{% if cat.pass_rate >= 0.7 %}pass{% else %}fail{% endif %}">{{ "%.0f"|format(cat.pass_rate * 100) }}%</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="grid2" style="margin-top:40px">
+    <div>
+      <div class="section-title">Top 3 Best Responses</div>
+      {% for ex in best_examples %}
+      <div class="example-card best">
+        <div class="prompt"><strong>[{{ ex.id }}]</strong> {{ ex.prompt[:120] }}{% if ex.prompt|length > 120 %}…{% endif %}</div>
+        <span class="score-badge" style="color:#34D399">Score {{ "%.2f"|format(ex.score) }}</span>
+        <div class="reason">{{ ex.reason }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div>
+      <div class="section-title">Top 3 Worst Responses</div>
+      {% for ex in worst_examples %}
+      <div class="example-card worst">
+        <div class="prompt"><strong>[{{ ex.id }}]</strong> {{ ex.prompt[:120] }}{% if ex.prompt|length > 120 %}…{% endif %}</div>
+        <span class="score-badge" style="color:#F87171">Score {{ "%.2f"|format(ex.score) }}</span>
+        <div class="reason">{{ ex.reason }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

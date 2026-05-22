@@ -1,0 +1,15 @@
+Claude Model Card — Research Summary
+
+Claude is a family of large language models developed by Anthropic, a safety-focused AI company founded in 2021. The Claude model card documents the intended use cases, training approach, known limitations, and safety evaluations for models in the Claude family.
+
+Anthropic's core training methodology is Constitutional AI (CAI). Rather than relying solely on human feedback for every behaviour, CAI uses a written constitution — a set of principles describing what Claude should and should not do. The model is trained to critique and revise its own outputs according to these principles using AI-generated feedback, reducing the need for expensive human labelling of harmful content.
+
+Claude is designed around three properties: being Helpful, Harmless, and Honest (HHH). Helpfulness means providing accurate and useful responses. Harmlessness means refusing requests that could cause real-world harm and avoiding generating dangerous content. Honesty means not producing deceptive outputs, acknowledging uncertainty, and not claiming false capabilities.
+
+Safety evaluations are a core part of Anthropic's development process. Models are tested for their ability to refuse requests for bioweapon synthesis routes, CSAM generation, cyberattack assistance, and other high-risk content categories. Red-teaming exercises by both internal and external teams probe for policy violations before each model release.
+
+Claude's training uses RLHF with human preference data, but the constitutional self-critique loop reduces reliance on direct human labelling of harmful outputs. This makes the safety training more scalable and auditable.
+
+The model card acknowledges known limitations: Claude can hallucinate facts, has a training knowledge cutoff, may reflect biases present in training data, and can be manipulated by sufficiently adversarial prompts. Users are advised not to rely on Claude for high-stakes medical, legal, or safety decisions without independent verification.
+
+Anthropic publishes interpretability research alongside model releases, aiming to understand what computations occur inside Claude and to detect deceptive or misaligned behaviours before they manifest at scale.

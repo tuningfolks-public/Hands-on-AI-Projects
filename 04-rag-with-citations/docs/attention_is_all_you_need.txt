@@ -1,0 +1,17 @@
+Attention Is All You Need — Research Summary
+
+The 2017 paper "Attention Is All You Need" by Vaswani et al. introduced the Transformer architecture, which has become the foundation of modern large language models.
+
+The Transformer replaces recurrent and convolutional layers entirely with attention mechanisms, enabling significantly better parallelisation during training. The core innovation is the scaled dot-product attention, which computes compatibility between a query and a set of key-value pairs. The output is a weighted sum of the values, where weights are determined by how well the query matches each key.
+
+Multi-head attention extends this by running several attention operations in parallel — each head attends to different parts of the input representation. The outputs are concatenated and linearly projected. The paper uses 8 attention heads in both encoder and decoder.
+
+The Transformer architecture consists of an encoder and a decoder. The encoder processes the input sequence through N identical layers, each containing a multi-head self-attention sublayer and a position-wise feed-forward sublayer. The decoder adds a third sublayer: cross-attention over the encoder output, allowing each decoder position to attend to all encoder positions.
+
+Since attention is position-agnostic, positional encodings are added to the input embeddings. The paper uses fixed sinusoidal encodings of different frequencies. These allow the model to reason about token order without recurrence.
+
+The paper demonstrated state-of-the-art results on English-to-German and English-to-French translation benchmarks with significantly less training time than competing models. On WMT 2014 English-to-German, the big Transformer achieved 28.4 BLEU, outperforming all previous models.
+
+Residual connections and layer normalisation are applied around each sublayer to aid gradient flow in deep networks. Dropout is applied to sublayer outputs and attention weights for regularisation.
+
+The Transformer's ability to capture long-range dependencies without the vanishing gradient problems of RNNs, combined with full parallelisation, made it the dominant sequence modelling architecture. It directly enabled BERT, GPT, T5, and virtually every large language model developed since 2018.
