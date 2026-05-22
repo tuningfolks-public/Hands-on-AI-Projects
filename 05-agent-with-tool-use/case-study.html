@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — AI Agent with Tool Use | TuningFolks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #e8e8f0; line-height: 1.6; }
+    a { color: #3ecfcf; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav { background: #0f0f13; border-bottom: 1px solid #2a2a3a; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: #e8e8f0; }
+    .nav-brand span { color: #6c63ff; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.875rem; color: #888; }
+    .nav-links a { color: #888; }
+    .nav-links a:hover { color: #e8e8f0; }
+
+    /* HERO */
+    .hero { background: linear-gradient(135deg, #1a1200 0%, #2a1a00 40%, #1a2a00 100%); border-bottom: 1px solid #2a2a3a; padding: 5rem 2rem 4rem; text-align: center; }
+    .hero-badge { display: inline-block; background: #ff6b35; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; max-width: 700px; margin: 0 auto 1.25rem; }
+    .hero h1 em { color: #ff6b35; font-style: normal; }
+    .hero p { color: #aaa; max-width: 560px; margin: 0 auto 2rem; font-size: 1.1rem; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: #666; }
+    .hero-meta span { display: flex; align-items: center; gap: .4rem; }
+
+    /* STAT STRIP */
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #2a2a3a; }
+    .stat-item { padding: 2rem; text-align: center; border-right: 1px solid #2a2a3a; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: #ff6b35; }
+    .stat-label { font-size: 0.8rem; color: #888; margin-top: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* CONTENT */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; border-bottom: 1px solid #2a2a3a; }
+    section:last-child { border-bottom: none; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ff6b35; margin-bottom: .75rem; }
+    h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; }
+    p { color: #aaa; margin-bottom: 1rem; }
+
+    /* PROBLEM GRID */
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .problem-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .problem-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; color: #e8e8f0; }
+    .problem-card p { font-size: 0.9rem; color: #888; margin: 0; }
+    .problem-card .icon { font-size: 1.8rem; margin-bottom: .75rem; }
+
+    /* ARCHITECTURE SVG */
+    .arch-wrap { background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 2rem; margin-top: 2rem; overflow-x: auto; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    /* SOLUTION CARDS */
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .solution-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; transition: border-color .2s, transform .2s; }
+    .solution-card:hover { border-color: #ff6b35; transform: translateY(-2px); }
+    .solution-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: .5rem; color: #e8e8f0; }
+    .solution-card p { font-size: 0.85rem; color: #888; margin: 0; }
+    .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .75rem; }
+    .tag-research { background: rgba(255,107,53,.15); color: #ff6b35; }
+    .tag-tool { background: rgba(62,207,207,.15); color: #3ecfcf; }
+    .tag-model { background: rgba(108,99,255,.15); color: #6c63ff; }
+
+    /* TAKEAWAYS */
+    .takeaway-list { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+    .takeaway-list li { background: #15151d; border: 1px solid #2a2a3a; border-left: 3px solid #ff6b35; border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; color: #ccc; font-size: 0.95rem; }
+
+    /* USE CASES */
+    .use-case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .use-case-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .use-case-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; color: #e8e8f0; }
+    .use-case-card p { font-size: 0.875rem; color: #888; margin: 0; }
+
+    /* CTA */
+    .cta-section { text-align: center; background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 3rem 2rem; }
+    .cta-section h2 { margin-bottom: .75rem; }
+    .cta-section p { color: #888; margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: opacity .2s; }
+    .btn-primary { background: #ff6b35; color: #fff; }
+    .btn-secondary { background: transparent; color: #e8e8f0; border: 1px solid #2a2a3a; }
+    .btn:hover { opacity: .85; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid #2a2a3a; padding: 2rem; text-align: center; color: #555; font-size: 0.85rem; }
+
+    @media (max-width: 768px) {
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .problem-grid, .solution-grid, .use-case-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Tuning<span>Folks</span></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects" target="_blank">GitHub</a>
+    <a href="https://tuningfolks.com" target="_blank">AI Hub</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Project 05 — Agentic AI</div>
+  <h1>AI Agent with <em>Tool Use</em></h1>
+  <p>An autonomous agent that iterates through Wikipedia search, URL fetching, and math — orchestrated by Claude's native tool-calling API.</p>
+  <div class="hero-meta">
+    <span>🛠 Claude Haiku</span>
+    <span>🔄 Agentic Loop</span>
+    <span>🔍 3 Tools</span>
+    <span>📦 Python</span>
+  </div>
+</div>
+
+<!-- STAT STRIP -->
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Native Tools</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">8</div>
+    <div class="stat-label">Max Iterations</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">&lt;$0.01</div>
+    <div class="stat-label">Per Query</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Tool-Driven</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="container">
+  <section>
+    <div class="section-label">The Challenge</div>
+    <h2>One prompt can't answer everything</h2>
+    <p>Static LLM calls fail on questions that require live data, multi-step reasoning, or precise calculation. A user asking "How many times larger is Japan's population than Australia's?" needs real numbers and arithmetic — not a hallucinated guess.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">🔍</div>
+        <h3>Knowledge cutoff</h3>
+        <p>LLMs have stale training data. Real population figures, recent events, and current URLs need live lookups.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🧮</div>
+        <h3>Math hallucination</h3>
+        <p>Language models reason about numbers but often get arithmetic wrong. A calculator tool eliminates this class of error entirely.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🔗</div>
+        <h3>Multi-step dependency</h3>
+        <p>Answering complex questions requires chaining: search → extract → compute → synthesize. No single prompt handles all four steps.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">♾️</div>
+        <h3>Infinite loop risk</h3>
+        <p>Uncapped agentic loops can spin indefinitely. Hard iteration limits and clear stop conditions are essential for reliability.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section>
+    <div class="section-label">Architecture</div>
+    <h2>Agentic loop with tool dispatch</h2>
+    <p>Claude receives the question, decides which tool(s) to call, receives results, and loops until <code style="background:#1a1a28;padding:.1rem .4rem;border-radius:4px;color:#3ecfcf;">stop_reason == "end_turn"</code>.</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 820 340" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Background -->
+        <rect width="820" height="340" fill="#15151d" rx="12"/>
+
+        <!-- User -->
+        <rect x="20" y="130" width="110" height="50" rx="8" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="75" y="150" text-anchor="middle" fill="#888" font-size="10" font-weight="700">USER</text>
+        <text x="75" y="168" text-anchor="middle" fill="#e8e8f0" font-size="11">Question</text>
+
+        <!-- Claude -->
+        <rect x="200" y="100" width="140" height="110" rx="10" fill="#1a1a28" stroke="#ff6b35" stroke-width="1.5"/>
+        <text x="270" y="125" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="700">CLAUDE HAIKU</text>
+        <text x="270" y="145" text-anchor="middle" fill="#e8e8f0" font-size="11">Decide action</text>
+        <text x="270" y="163" text-anchor="middle" fill="#888" font-size="10">tool_use or</text>
+        <text x="270" y="179" text-anchor="middle" fill="#888" font-size="10">end_turn</text>
+
+        <!-- Loop arrow -->
+        <path d="M270 100 C270 60 400 60 400 100" fill="none" stroke="#ff6b35" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="335" y="52" text-anchor="middle" fill="#ff6b35" font-size="10">loop ≤ 8 iterations</text>
+
+        <!-- Tool Dispatcher -->
+        <rect x="420" y="100" width="130" height="110" rx="10" fill="#1a1a28" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="485" y="125" text-anchor="middle" fill="#6c63ff" font-size="10" font-weight="700">DISPATCHER</text>
+        <text x="485" y="148" text-anchor="middle" fill="#888" font-size="11">Route tool_use</text>
+        <text x="485" y="166" text-anchor="middle" fill="#888" font-size="11">to impl</text>
+        <text x="485" y="184" text-anchor="middle" fill="#555" font-size="10">tools.py</text>
+
+        <!-- Tools -->
+        <rect x="610" y="40" width="120" height="42" rx="8" fill="#1a1a28" stroke="#3ecfcf" stroke-width="1.2"/>
+        <text x="670" y="57" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">WIKIPEDIA</text>
+        <text x="670" y="73" text-anchor="middle" fill="#888" font-size="10">Search API</text>
+
+        <rect x="610" y="99" width="120" height="42" rx="8" fill="#1a1a28" stroke="#3ecfcf" stroke-width="1.2"/>
+        <text x="670" y="116" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">FETCH URL</text>
+        <text x="670" y="132" text-anchor="middle" fill="#888" font-size="10">requests + BS4</text>
+
+        <rect x="610" y="158" width="120" height="42" rx="8" fill="#1a1a28" stroke="#3ecfcf" stroke-width="1.2"/>
+        <text x="670" y="175" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">CALCULATOR</text>
+        <text x="670" y="191" text-anchor="middle" fill="#888" font-size="10">eval() sandboxed</text>
+
+        <!-- Arrows -->
+        <!-- User → Claude -->
+        <line x1="130" y1="155" x2="198" y2="155" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Claude → Dispatcher -->
+        <line x1="340" y1="155" x2="418" y2="155" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Dispatcher → Tools -->
+        <line x1="550" y1="120" x2="608" y2="85" stroke="#3ecfcf" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+        <line x1="550" y1="150" x2="608" y2="120" stroke="#3ecfcf" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+        <line x1="550" y1="180" x2="608" y2="178" stroke="#3ecfcf" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+        <!-- Result flows back -->
+        <rect x="180" y="255" width="480" height="38" rx="8" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="420" y="270" text-anchor="middle" fill="#888" font-size="10">Tool results appended to messages[] and sent back to Claude</text>
+        <text x="420" y="285" text-anchor="middle" fill="#555" font-size="10">role: "user", content: [{type:"tool_result", ...}]</text>
+
+        <!-- Final answer -->
+        <rect x="20" y="250" width="110" height="50" rx="8" fill="#1a1a28" stroke="#ff6b35" stroke-width="1.5"/>
+        <text x="75" y="270" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="700">FINAL</text>
+        <text x="75" y="287" text-anchor="middle" fill="#e8e8f0" font-size="11">Answer</text>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2a2a3a"/>
+          </marker>
+          <marker id="arr-cyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#3ecfcf"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section>
+    <div class="section-label">Implementation</div>
+    <h2>Three tools, one agentic loop</h2>
+    <div class="solution-grid">
+      <div class="solution-card">
+        <div class="tag tag-tool">Tool</div>
+        <h3>Wikipedia Search</h3>
+        <p>Wikipedia's official API returns article introductions — factual, structured, free. No API key required.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Tool</div>
+        <h3>URL Fetcher</h3>
+        <p>Requests + BeautifulSoup strip scripts/styles and return clean plain text for any public URL.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Tool</div>
+        <h3>Calculator</h3>
+        <p>Sandboxed <code>eval()</code> with character allowlist. Eliminates LLM arithmetic errors completely.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-model">Model</div>
+        <h3>Claude Haiku</h3>
+        <p>Fast and cheap. Tool-calling quality is excellent even on Haiku — reserved Sonnet for complex reasoning.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Pattern</div>
+        <h3>Message accumulation</h3>
+        <p>Each tool result is appended as a <code>user</code> message with <code>tool_result</code> blocks — the canonical Anthropic agentic pattern.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Safety</div>
+        <h3>Max iterations guard</h3>
+        <p>Hard cap of 8 loops prevents runaway agents. The guard fires before each API call, not after.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAKEAWAYS -->
+  <section>
+    <div class="section-label">Key Takeaways</div>
+    <h2>What this project teaches</h2>
+    <ul class="takeaway-list">
+      <li><strong>Tool schemas are the contract.</strong> Claude reads the <code>input_schema</code> to decide what arguments to pass — precise descriptions prevent bad calls.</li>
+      <li><strong>Tool results go back as user messages.</strong> The <code>tool_result</code> content block with a matching <code>tool_use_id</code> is the pattern for returning data to the model.</li>
+      <li><strong>stop_reason drives the loop exit.</strong> Checking <code>response.stop_reason == "end_turn"</code> is cleaner than inspecting message content for a final answer.</li>
+      <li><strong>Sandboxing matters for calculator tools.</strong> Strip <code>__builtins__</code> and allowlist characters before calling <code>eval()</code> to prevent injection.</li>
+    </ul>
+  </section>
+
+  <!-- USE CASES -->
+  <section>
+    <div class="section-label">Use Cases</div>
+    <h2>Where agentic tool use fits</h2>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <h3>Research assistants</h3>
+        <p>Fetch live data, compare multiple sources, and synthesize a structured answer — without copy-paste.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Data analysis copilots</h3>
+        <p>Run calculations, query databases, and explain results in plain language — all in one loop.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Customer support bots</h3>
+        <p>Look up live inventory, order status, or knowledge base articles before composing a response.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>DevOps agents</h3>
+        <p>Check deployment status, fetch logs from URLs, and compute SLA breach windows autonomously.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="cta-section">
+      <h2>Try it yourself</h2>
+      <p>Clone the repo, drop in your API key, and watch Claude reason through multi-step questions with live tools.</p>
+      <div class="btn-group">
+        <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects/tree/main/05-agent-with-tool-use" target="_blank"><button class="btn btn-primary">View on GitHub</button></a>
+        <a href="https://tuningfolks.com" target="_blank"><button class="btn btn-secondary">More AI Projects</button></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  &copy; 2026 TuningFolks · Built with Claude · <a href="https://tuningfolks.com">tuningfolks.com</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+Large Language Models — Fundamentals
+
+A large language model (LLM) is a neural network trained on vast amounts of text data to predict the next token in a sequence. Modern LLMs are based on the Transformer architecture and contain billions of parameters.
+
+Pre-training involves exposing the model to trillions of tokens of text (books, web pages, code) using self-supervised learning — the model learns to predict masked tokens or next tokens without human-labelled data. This phase requires enormous compute and is done once by AI labs.
+
+Fine-tuning adapts a pre-trained model to specific tasks. Instruction fine-tuning teaches models to follow natural language instructions. RLHF (Reinforcement Learning from Human Feedback) uses human preference rankings to align model outputs with human values.
+
+Prompt engineering is the practice of crafting inputs to elicit desired outputs. Techniques include zero-shot prompting (asking directly), few-shot prompting (providing examples), and chain-of-thought prompting (asking the model to reason step by step).
+
+Context window is the maximum number of tokens the model can process at once (input + output combined). GPT-4 supports up to 128k tokens; Claude supports up to 200k. Longer context enables processing full documents, codebases, and book-length conversations.
+
+Temperature controls output randomness. At temperature 0, the model always picks the most likely next token (deterministic). Higher temperatures increase creativity and variability but can cause incoherence.
+
+Tokenisation converts text to integers before processing. Most models use BPE (Byte Pair Encoding). A token is roughly 4 characters or 0.75 words in English. API pricing is based on token counts.
+
+Hallucination refers to models generating confident-sounding false information. It is a known limitation caused by the model optimising for fluency rather than factual accuracy. Mitigation strategies include RAG, grounding, and Constitutional AI methods.
+
+Common LLM providers include Anthropic (Claude), OpenAI (GPT), Google (Gemini), and Meta (Llama, open weights). Each has different pricing, context windows, capabilities, and usage policies.

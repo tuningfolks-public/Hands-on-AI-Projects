@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 02 — Streaming Response UI | Case Study</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-dark:#0033A0;--blue-mid:#1A56DB;--blue-light:#EBF2FF;
+      --green:#057A55;--green-light:#E8F5EF;--gray-50:#F9FAFB;
+      --gray-100:#F3F4F6;--gray-200:#E5E7EB;--gray-500:#6B7280;
+      --gray-700:#374151;--gray-900:#111827;--accent:#F59E0B;
+      --red:#DC2626;--font-sans:'Inter','Segoe UI',system-ui,sans-serif;
+      --font-mono:'JetBrains Mono','Fira Code','Courier New',monospace;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--font-sans);color:var(--gray-900);background:#fff;line-height:1.65;font-size:15px}
+    a{color:var(--blue-mid);text-decoration:none}a:hover{text-decoration:underline}
+    .container{max-width:1100px;margin:0 auto;padding:0 32px}
+    .section{padding:72px 0}.section--alt{background:var(--gray-50)}
+    .topbar{background:var(--blue-dark);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0}
+    .topbar .container{display:flex;justify-content:space-between;align-items:center}
+    .topbar-brand{font-weight:700;letter-spacing:.12em}.topbar-meta{color:rgba(255,255,255,.65)}
+    .hero{background:linear-gradient(135deg,#0D3B6E 0%,#0A2E8A 60%,#1565C0 100%);color:#fff;padding:80px 0 72px}
+    .hero-eyebrow{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
+    .hero h1{font-size:clamp(28px,4vw,46px);font-weight:800;line-height:1.15;max-width:720px;margin-bottom:18px}
+    .hero-sub{font-size:17px;color:rgba(255,255,255,.78);max-width:600px;margin-bottom:36px}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:10px}
+    .tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:4px 12px;font-size:12px;font-weight:600}
+    .tag--green{background:var(--green);border-color:transparent}
+    .stat-strip{background:#fff;border-bottom:1px solid var(--gray-200);padding:28px 0}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+    .stat{text-align:center;padding:0 20px;border-right:1px solid var(--gray-200)}.stat:last-child{border-right:none}
+    .stat-value{font-size:28px;font-weight:800;color:var(--blue-dark)}
+    .stat-label{font-size:12px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+    .section-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-mid);margin-bottom:8px}
+    .section-title{font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--gray-900);margin-bottom:16px;line-height:1.2}
+    .section-lead{font-size:16px;color:var(--gray-500);max-width:640px;margin-bottom:48px}
+    .problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    .problem-card{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:28px}
+    .problem-card h3{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--gray-900)}
+    .problem-card p{font-size:14px;color:var(--gray-700);line-height:1.7}
+    .problem-card--pain{border-left:4px solid var(--red)}.problem-card--insight{border-left:4px solid var(--accent)}
+    .before-after{background:var(--gray-100);border-radius:8px;padding:28px;margin-top:40px}
+    .before-after h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500);margin-bottom:16px}
+    .before-after table{width:100%;border-collapse:collapse;font-size:14px}
+    .before-after th{text-align:left;padding:8px 12px;background:var(--gray-200);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-700)}
+    .before-after td{padding:10px 12px;border-bottom:1px solid var(--gray-200);color:var(--gray-700);vertical-align:top}
+    .before-after tr:last-child td{border-bottom:none}
+    .badge-bad{color:var(--red);font-weight:700}.badge-good{color:var(--green);font-weight:700}
+    .arch-diagram{background:var(--gray-900);border-radius:12px;padding:40px 32px;margin-bottom:40px;overflow-x:auto}
+    .arch-diagram svg{display:block;margin:0 auto;max-width:100%}
+    .arch-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+    .arch-step{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:24px}
+    .arch-step-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--blue-dark);color:#fff;border-radius:50%;font-size:13px;font-weight:800;margin-bottom:14px}
+    .arch-step h4{font-size:14px;font-weight:700;margin-bottom:8px}
+    .arch-step p{font-size:13px;color:var(--gray-500);line-height:1.6}
+    .arch-step code{font-family:var(--font-mono);font-size:11px;background:var(--gray-100);padding:1px 5px;border-radius:3px}
+    .code-block{background:var(--gray-900);color:#E2E8F0;border-radius:8px;padding:24px 28px;font-family:var(--font-mono);font-size:13px;line-height:1.7;overflow-x:auto;margin:24px 0}
+    .code-block .kw{color:#93C5FD}.code-block .fn{color:#6EE7B7}.code-block .str{color:#FCD34D}.code-block .cm{color:#6B7280;font-style:italic}.code-block .cls{color:#F9A8D4}
+    .solution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    .solution-card{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:28px;position:relative;overflow:hidden}
+    .solution-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--blue-mid)}
+    .solution-card h4{font-size:14px;font-weight:700;margin-bottom:10px}.solution-card p{font-size:13px;color:var(--gray-700);line-height:1.65}
+    .solution-icon{font-size:28px;margin-bottom:14px}
+    .test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    .test-card{background:var(--green-light);border:1px solid #BBF7D0;border-radius:8px;padding:20px 24px}
+    .test-card h4{font-size:13px;font-weight:700;color:var(--green);margin-bottom:6px}.test-card p{font-size:13px;color:var(--gray-700)}
+    .test-pass{font-size:22px;font-weight:800;color:var(--green)}
+    .takeaway-list{list-style:none;display:flex;flex-direction:column;gap:18px}
+    .takeaway-list li{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:20px 24px}
+    .takeaway-num{flex-shrink:0;width:28px;height:28px;background:var(--blue-light);color:var(--blue-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+    .takeaway-list li h4{font-size:14px;font-weight:700;margin-bottom:4px}.takeaway-list li p{font-size:13px;color:var(--gray-500)}
+    .usecase-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+    .usecase-card{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:24px;display:flex;gap:16px}
+    .usecase-icon{font-size:32px;flex-shrink:0;line-height:1;margin-top:2px}
+    .usecase-card h4{font-size:14px;font-weight:700;margin-bottom:6px}.usecase-card p{font-size:13px;color:var(--gray-700);line-height:1.6}
+    .usecase-card ul{margin-top:8px;padding-left:16px;font-size:13px;color:var(--gray-500)}.usecase-card ul li{margin-bottom:3px}
+    .footer{background:var(--gray-900);color:rgba(255,255,255,.55);padding:40px 0;font-size:13px}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center}
+    .footer-brand{color:#fff;font-weight:700;font-size:14px}
+    .footer-links{display:flex;gap:24px}.footer-links a{color:rgba(255,255,255,.55)}.footer-links a:hover{color:#fff}
+    @media(max-width:768px){.stats-grid,.solution-grid,.arch-steps,.test-grid{grid-template-columns:1fr 1fr}.problem-grid,.usecase-grid{grid-template-columns:1fr}.footer-inner{flex-direction:column;gap:16px;text-align:center}}
+    @media(max-width:500px){.stats-grid,.solution-grid,.arch-steps,.test-grid{grid-template-columns:1fr}.container{padding:0 18px}}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="container">
+    <span class="topbar-brand">TuningFolks · Hands-on AI Projects</span>
+    <span class="topbar-meta">Project 02 of 10 · LLM Fundamentals · Complexity: Simple</span>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Case Study</div>
+    <h1>Streaming Response UI</h1>
+    <p class="hero-sub">Real-time Claude streaming with live Markdown rendering — no React, no framework, no build step. Just 100 lines of FastAPI + vanilla JS showing exactly how streaming APIs work under the hood.</p>
+    <div class="hero-tags">
+      <span class="tag">LLM</span><span class="tag">FastAPI</span><span class="tag">Streaming</span>
+      <span class="tag">Vanilla JS</span><span class="tag tag--green">No framework · runs in 10s</span>
+    </div>
+  </div>
+</section>
+
+<div class="stat-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-value">~100</div><div class="stat-label">Lines of Code</div></div>
+      <div class="stat"><div class="stat-value">3</div><div class="stat-label">System Prompts</div></div>
+      <div class="stat"><div class="stat-value">&lt;300ms</div><div class="stat-label">First Token</div></div>
+      <div class="stat"><div class="stat-value">0</div><div class="stat-label">Build Tools Needed</div></div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">01 — The Problem</div>
+    <h2 class="section-title">Most streaming demos require a full frontend framework — and still feel laggy</h2>
+    <p class="section-lead">Streaming LLM responses is the #1 UX improvement for AI apps. Yet most tutorials either skip it entirely or require React, Next.js, and a full build pipeline just to get started.</p>
+    <div class="problem-grid">
+      <div class="problem-card problem-card--pain">
+        <h3>Pain Point 1 — Framework Overhead</h3>
+        <p>Most streaming examples require React + SSE libraries + state management. Before you learn how streaming works, you're already debugging webpack config and hydration errors.</p>
+      </div>
+      <div class="problem-card problem-card--pain">
+        <h3>Pain Point 2 — Markdown Rendering Lag</h3>
+        <p>Re-rendering the full Markdown on every token creates visible flicker. Naive implementations feel choppy because they re-parse the entire content string on each chunk.</p>
+      </div>
+      <div class="problem-card problem-card--insight">
+        <h3>Insight — SSE + ReadableStream Is All You Need</h3>
+        <p>The browser's native <code>ReadableStream</code> API handles SSE perfectly without libraries. Combined with FastAPI's <code>StreamingResponse</code>, the entire backend is 30 lines.</p>
+      </div>
+      <div class="problem-card problem-card--insight">
+        <h3>Insight — Accumulate, Then Render</h3>
+        <p>Accumulate raw tokens into a string, parse the whole string with <code>marked.js</code> on each chunk. The result is smooth, correct Markdown without flicker — and it's 3 lines of JS.</p>
+      </div>
+    </div>
+    <div class="before-after">
+      <h3>Before vs. After</h3>
+      <table>
+        <thead><tr><th>Dimension</th><th>Typical Demo</th><th>This Project</th></tr></thead>
+        <tbody>
+          <tr><td>Setup time</td><td class="badge-bad">npm install + build config</td><td class="badge-good">pip install + uvicorn</td></tr>
+          <tr><td>Markdown rendering</td><td class="badge-bad">Flickery chunk-by-chunk</td><td class="badge-good">Smooth accumulated render</td></tr>
+          <tr><td>Framework dependency</td><td class="badge-bad">React / Next.js required</td><td class="badge-good">Zero — vanilla JS only</td></tr>
+          <tr><td>Lines of code</td><td class="badge-bad">300+ with boilerplate</td><td class="badge-good">~100 total</td></tr>
+          <tr><td>Time to first token</td><td class="badge-bad">Varies, often &gt;1s</td><td class="badge-good">&lt;300ms via Haiku</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-eyebrow">02 — Architecture</div>
+    <h2 class="section-title">Server-Sent Events from FastAPI to vanilla JS</h2>
+    <p class="section-lead">One Python file. One HTML file. No bundler, no node_modules, no deployment pipeline.</p>
+
+    <div class="arch-diagram">
+      <svg viewBox="0 0 860 200" width="860" height="200" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono','Fira Code',monospace">
+        <rect x="10" y="20" width="150" height="160" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="210" y="20" width="150" height="160" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="410" y="20" width="150" height="160" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <rect x="610" y="20" width="230" height="160" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+        <text x="85" y="50" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">BROWSER</text>
+        <text x="285" y="50" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">FASTAPI</text>
+        <text x="485" y="50" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">CLAUDE API</text>
+        <text x="725" y="50" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700" letter-spacing="1">RENDER</text>
+        <rect x="28" y="65" width="114" height="50" rx="6" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+        <text x="85" y="88" text-anchor="middle" fill="#60A5FA" font-size="11">fetch POST</text>
+        <text x="85" y="106" text-anchor="middle" fill="#E2E8F0" font-size="10">/stream</text>
+        <rect x="28" y="125" width="114" height="40" rx="6" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+        <text x="85" y="149" text-anchor="middle" fill="#94A3B8" font-size="10">ReadableStream</text>
+        <rect x="228" y="65" width="114" height="50" rx="6" fill="#0F172A" stroke="#A78BFA" stroke-width="1.5"/>
+        <text x="285" y="88" text-anchor="middle" fill="#A78BFA" font-size="11">StreamingResponse</text>
+        <text x="285" y="106" text-anchor="middle" fill="#E2E8F0" font-size="10">text/event-stream</text>
+        <rect x="228" y="125" width="114" height="40" rx="6" fill="#0F172A" stroke="#A78BFA" stroke-width="1.5"/>
+        <text x="285" y="149" text-anchor="middle" fill="#94A3B8" font-size="10">generator fn</text>
+        <rect x="428" y="65" width="114" height="50" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="1.5"/>
+        <text x="485" y="88" text-anchor="middle" fill="#F59E0B" font-size="11">messages.stream()</text>
+        <text x="485" y="106" text-anchor="middle" fill="#E2E8F0" font-size="10">Haiku 4.5</text>
+        <rect x="428" y="125" width="114" height="40" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="1.5"/>
+        <text x="485" y="149" text-anchor="middle" fill="#94A3B8" font-size="10">text_stream iter</text>
+        <rect x="628" y="65" width="194" height="50" rx="6" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+        <text x="725" y="88" text-anchor="middle" fill="#34D399" font-size="11">marked.parse(raw)</text>
+        <text x="725" y="106" text-anchor="middle" fill="#E2E8F0" font-size="10">live Markdown</text>
+        <rect x="628" y="125" width="194" height="40" rx="6" fill="#0F172A" stroke="#34D399" stroke-width="1.5"/>
+        <text x="725" y="149" text-anchor="middle" fill="#94A3B8" font-size="10">tokens · elapsed footer</text>
+        <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#475569"/></marker></defs>
+        <line x1="142" y1="100" x2="226" y2="100" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="342" y1="100" x2="426" y2="100" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="542" y1="100" x2="626" y2="100" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+
+    <div class="arch-steps">
+      <div class="arch-step"><div class="arch-step-num">1</div><h4>POST /stream</h4><p>Browser sends <code>fetch POST</code> with <code>{prompt, system}</code>. FastAPI returns a <code>StreamingResponse</code> with <code>text/event-stream</code> content type.</p></div>
+      <div class="arch-step"><div class="arch-step-num">2</div><h4>Generator yields SSE</h4><p>A Python generator calls <code>client.messages.stream()</code> and yields each token as <code>data: {text}\n\n</code>. On completion yields a <code>__DONE__</code> sentinel with token count and elapsed time.</p></div>
+      <div class="arch-step"><div class="arch-step-num">3</div><h4>Browser accumulates + renders</h4><p>JS reads <code>ReadableStream</code> line by line, appends each chunk to a raw string, then calls <code>marked.parse(raw)</code> to re-render Markdown live. Smooth, no flicker.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">03 — The Solution</div>
+    <h2 class="section-title">Three decisions that make it feel production-quality</h2>
+    <p class="section-lead">Each choice eliminates a common pitfall in streaming UI demos.</p>
+    <div class="solution-grid">
+      <div class="solution-card"><div class="solution-icon">⚡</div><h4>Haiku for Sub-300ms TTFT</h4><p>Claude Haiku's low latency means the first token appears before the user notices any delay. Switching to Sonnet is one line change — the streaming infrastructure is model-agnostic.</p></div>
+      <div class="solution-card"><div class="solution-icon">📝</div><h4>Accumulated Markdown</h4><p>Rather than trying to render partial Markdown, we accumulate the raw token string and re-parse the whole thing on each chunk. <code>marked.js</code> is fast enough that this is imperceptible.</p></div>
+      <div class="solution-card"><div class="solution-icon">🎛️</div><h4>System Prompt Selector</h4><p>Three pre-built system prompts (Assistant, Code Reviewer, Summarizer) demonstrate how the same streaming infrastructure handles radically different response styles with no code change.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <div class="section-eyebrow">04 — Key Takeaways</div>
+    <h2 class="section-title">What you learn building this</h2>
+    <ul class="takeaway-list">
+      <li><div class="takeaway-num">1</div><div><h4>How Claude's streaming API actually works</h4><p>The <code>messages.stream()</code> context manager yields <code>text_stream</code> — an iterator of raw text deltas. Understanding this primitive is the foundation of every real-time AI app.</p></div></li>
+      <li><div class="takeaway-num">2</div><div><h4>Server-Sent Events without a library</h4><p>SSE is just HTTP with <code>text/event-stream</code> content type and <code>data: {payload}\n\n</code> lines. No socket library, no polling, no WebSocket — and it works through proxies and load balancers.</p></div></li>
+      <li><div class="takeaway-num">3</div><div><h4>Why frameworks aren't the right tool for learning</h4><p>React hides the fetch → stream → render pipeline behind abstractions. Building it in vanilla JS means you understand exactly what's happening at each step — and you can adapt it to any framework later.</p></div></li>
+      <li><div class="takeaway-num">4</div><div><h4>UX: the cursor and the footer matter</h4><p>The blinking cursor that disappears on completion, and the token/latency footer, cost 5 lines each — but they make the demo feel finished rather than like a prototype. Details signal quality.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">05 — Real-World Applications</div>
+    <h2 class="section-title">Where this pattern is used at scale</h2>
+    <div class="usecase-grid">
+      <div class="usecase-card"><div class="usecase-icon">💬</div><div><h4>Chatbot & Assistant UIs</h4><p>Every production AI chat interface streams — ChatGPT, Claude.ai, Perplexity. This demo is the minimal version of that core pattern.</p><ul><li>Customer support bots</li><li>Internal knowledge assistants</li><li>Copilot sidebars</li></ul></div></div>
+      <div class="usecase-card"><div class="usecase-icon">✍️</div><div><h4>AI Writing Tools</h4><p>Streaming makes AI writing feel collaborative — words appear as the model "thinks". Non-streaming feels like waiting for a file download.</p><ul><li>Email drafting tools</li><li>Blog post generators</li><li>Document summarizers</li></ul></div></div>
+      <div class="usecase-card"><div class="usecase-icon">👨‍💻</div><div><h4>Code Generation UIs</h4><p>Streaming code responses allows syntax highlighting to kick in progressively — users start reading the top of the function before the bottom is generated.</p><ul><li>IDE copilot panels</li><li>Code review assistants</li><li>CLI explain-this-error tools</li></ul></div></div>
+      <div class="usecase-card"><div class="usecase-icon">📊</div><div><h4>Report & Analysis Generation</h4><p>Long-form analysis benefits most from streaming — users can start reading the executive summary while the supporting analysis is still being generated.</p><ul><li>Financial report generation</li><li>Research summaries</li><li>Competitive intelligence briefs</li></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div><div class="footer-brand">TuningFolks · Hands-on AI Projects</div><div style="margin-top:6px">Project 02 — Streaming Response UI</div></div>
+      <div class="footer-links"><a href="../README.md">All Projects</a><a href="README.md">README</a><a href="main.py">Source</a></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

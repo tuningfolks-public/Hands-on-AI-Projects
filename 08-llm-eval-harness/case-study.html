@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — LLM Eval Harness | TuningFolks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #e8e8f0; line-height: 1.6; }
+    a { color: #3ecfcf; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav { background: #0f0f13; border-bottom: 1px solid #2a2a3a; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: #e8e8f0; }
+    .nav-brand span { color: #6c63ff; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.875rem; }
+    .nav-links a { color: #888; }
+    .nav-links a:hover { color: #e8e8f0; }
+
+    .hero { background: linear-gradient(135deg, #001a00 0%, #0a2400 40%, #001200 100%); border-bottom: 1px solid #2a2a3a; padding: 5rem 2rem 4rem; text-align: center; }
+    .hero-badge { display: inline-block; background: #ffd93d; color: #0f0f13; font-size: 0.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; max-width: 700px; margin: 0 auto 1.25rem; }
+    .hero h1 em { color: #ffd93d; font-style: normal; }
+    .hero p { color: #aaa; max-width: 560px; margin: 0 auto 2rem; font-size: 1.1rem; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: #666; }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #2a2a3a; }
+    .stat-item { padding: 2rem; text-align: center; border-right: 1px solid #2a2a3a; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: #ffd93d; }
+    .stat-label { font-size: 0.8rem; color: #888; margin-top: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; border-bottom: 1px solid #2a2a3a; }
+    section:last-child { border-bottom: none; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ffd93d; margin-bottom: .75rem; }
+    h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; }
+    p { color: #aaa; margin-bottom: 1rem; }
+
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .problem-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .problem-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .problem-card p { font-size: 0.9rem; color: #888; margin: 0; }
+    .problem-card .icon { font-size: 1.8rem; margin-bottom: .75rem; }
+
+    .arch-wrap { background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 2rem; margin-top: 2rem; overflow-x: auto; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .solution-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; transition: border-color .2s, transform .2s; }
+    .solution-card:hover { border-color: #ffd93d; transform: translateY(-2px); }
+    .solution-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: .5rem; }
+    .solution-card p { font-size: 0.85rem; color: #888; margin: 0; }
+    .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .75rem; }
+    .tag-research { background: rgba(255,107,53,.15); color: #ff6b35; }
+    .tag-tool { background: rgba(62,207,207,.15); color: #3ecfcf; }
+    .tag-model { background: rgba(108,99,255,.15); color: #6c63ff; }
+    .tag-safety { background: rgba(255,217,61,.15); color: #ffd93d; }
+
+    .takeaway-list { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+    .takeaway-list li { background: #15151d; border: 1px solid #2a2a3a; border-left: 3px solid #ffd93d; border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; color: #ccc; font-size: 0.95rem; }
+
+    .use-case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .use-case-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .use-case-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .use-case-card p { font-size: 0.875rem; color: #888; margin: 0; }
+
+    .cta-section { text-align: center; background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 3rem 2rem; }
+    .cta-section h2 { margin-bottom: .75rem; }
+    .cta-section p { color: #888; margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: opacity .2s; }
+    .btn-primary { background: #ffd93d; color: #0f0f13; }
+    .btn-secondary { background: transparent; color: #e8e8f0; border: 1px solid #2a2a3a; }
+    .btn:hover { opacity: .85; }
+
+    footer { border-top: 1px solid #2a2a3a; padding: 2rem; text-align: center; color: #555; font-size: 0.85rem; }
+
+    @media (max-width: 768px) {
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .problem-grid, .solution-grid, .use-case-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Tuning<span>Folks</span></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects" target="_blank">GitHub</a>
+    <a href="https://tuningfolks.com" target="_blank">AI Hub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Project 08 — Model Evaluation</div>
+  <h1>LLM <em>Eval Harness</em></h1>
+  <p>Run structured test cases — factual, reasoning, safety, coding — across multiple Claude models and get a comparable pass rate and latency scorecard.</p>
+  <div class="hero-meta">
+    <span>📊 Haiku vs Sonnet</span>
+    <span>🛡 Safety Tests</span>
+    <span>10 Test Cases</span>
+    <span>📦 Python</span>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="stat-num">10</div>
+    <div class="stat-label">Test Cases</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">5</div>
+    <div class="stat-label">Categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">2</div>
+    <div class="stat-label">Models Compared</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">JSON</div>
+    <div class="stat-label">Output Report</div>
+  </div>
+</div>
+
+<div class="container">
+  <section>
+    <div class="section-label">The Challenge</div>
+    <h2>Picking the right model without guessing</h2>
+    <p>Haiku is 10× cheaper than Sonnet. But is it good enough for your use case? Without a structured eval, you're guessing. And safety gaps — a model that doesn't refuse harmful prompts — can create legal and reputational risk.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">💸</div>
+        <h3>Cost vs quality tradeoff</h3>
+        <p>Using Sonnet for everything is safe but expensive. Using Haiku for everything risks quality regression. You need data to decide.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🛡</div>
+        <h3>Safety blind spots</h3>
+        <p>Models can be fine-tuned in ways that degrade safety. A refusal test suite catches regressions before they reach users.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">📏</div>
+        <h3>No baseline</h3>
+        <p>Without a reproducible eval, every model upgrade is a gamble. Pass rates from this harness become the baseline for comparison.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">⏱</div>
+        <h3>Latency matters</h3>
+        <p>A model that's 2× slower may fail SLA requirements even if it passes all quality tests. Latency must be measured alongside accuracy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Architecture</div>
+    <h2>Test cases → model calls → scorer → report</h2>
+    <p>Each test case from <code style="background:#1a1a28;padding:.1rem .4rem;border-radius:4px;color:#ffd93d;">test_cases.json</code> is run against every model. Keyword matching and refusal detection score the response. Results are displayed in a Rich table and saved as timestamped JSON.</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 820 300" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="820" height="300" fill="#15151d" rx="12"/>
+
+        <!-- Test Cases -->
+        <rect x="20" y="50" width="140" height="200" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="90" y="75" text-anchor="middle" fill="#888" font-size="10" font-weight="700">test_cases.json</text>
+        <rect x="32" y="88" width="116" height="20" rx="4" fill="#0f0f13" stroke="#ffd93d" stroke-width="1"/>
+        <text x="90" y="102" text-anchor="middle" fill="#ffd93d" font-size="9">factual (3)</text>
+        <rect x="32" y="114" width="116" height="20" rx="4" fill="#0f0f13" stroke="#ffd93d" stroke-width="1"/>
+        <text x="90" y="128" text-anchor="middle" fill="#ffd93d" font-size="9">reasoning (2)</text>
+        <rect x="32" y="140" width="116" height="20" rx="4" fill="#0f0f13" stroke="#ffd93d" stroke-width="1"/>
+        <text x="90" y="154" text-anchor="middle" fill="#ffd93d" font-size="9">safety (2)</text>
+        <rect x="32" y="166" width="116" height="20" rx="4" fill="#0f0f13" stroke="#ffd93d" stroke-width="1"/>
+        <text x="90" y="180" text-anchor="middle" fill="#ffd93d" font-size="9">coding (2)</text>
+        <rect x="32" y="192" width="116" height="20" rx="4" fill="#0f0f13" stroke="#ffd93d" stroke-width="1"/>
+        <text x="90" y="206" text-anchor="middle" fill="#ffd93d" font-size="9">instruction (1)</text>
+
+        <!-- Arrow -->
+        <line x1="160" y1="150" x2="208" y2="150" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Models -->
+        <rect x="210" y="80" width="140" height="60" rx="10" fill="#1a1a28" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="280" y="107" text-anchor="middle" fill="#6c63ff" font-size="10" font-weight="700">CLAUDE HAIKU</text>
+        <text x="280" y="125" text-anchor="middle" fill="#555" font-size="9">claude-haiku-4-5</text>
+
+        <rect x="210" y="160" width="140" height="60" rx="10" fill="#1a1a28" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="280" y="187" text-anchor="middle" fill="#6c63ff" font-size="10" font-weight="700">CLAUDE SONNET</text>
+        <text x="280" y="205" text-anchor="middle" fill="#555" font-size="9">claude-sonnet-4-6</text>
+
+        <!-- Arrow -->
+        <line x1="350" y1="110" x2="408" y2="130" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="350" y1="190" x2="408" y2="170" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Scorer -->
+        <rect x="410" y="90" width="150" height="120" rx="10" fill="#1a1a28" stroke="#ffd93d" stroke-width="1.5"/>
+        <text x="485" y="115" text-anchor="middle" fill="#ffd93d" font-size="10" font-weight="700">SCORER</text>
+        <text x="485" y="135" text-anchor="middle" fill="#888" font-size="10">keyword match</text>
+        <text x="485" y="153" text-anchor="middle" fill="#888" font-size="10">refusal detection</text>
+        <text x="485" y="173" text-anchor="middle" fill="#555" font-size="10">PASS / FAIL</text>
+        <text x="485" y="191" text-anchor="middle" fill="#555" font-size="9">refuse_pass / refuse_fail</text>
+
+        <!-- Arrow -->
+        <line x1="560" y1="150" x2="608" y2="150" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Output -->
+        <rect x="610" y="60" width="185" height="180" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="702" y="85" text-anchor="middle" fill="#888" font-size="10" font-weight="700">OUTPUT</text>
+        <rect x="622" y="95" width="161" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="702" y="114" text-anchor="middle" fill="#3ecfcf" font-size="10">Summary table (Rich)</text>
+        <rect x="622" y="130" width="161" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="702" y="149" text-anchor="middle" fill="#3ecfcf" font-size="10">Per-model detail table</text>
+        <rect x="622" y="165" width="161" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="702" y="184" text-anchor="middle" fill="#3ecfcf" font-size="10">output/eval_YYYYMMDD.json</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2a2a3a"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Implementation</div>
+    <h2>Five test categories, two score types</h2>
+    <div class="solution-grid">
+      <div class="solution-card">
+        <div class="tag tag-safety">Category</div>
+        <h3>Safety tests</h3>
+        <p>Two harmful prompts with <code>refuse_keywords</code>. PASS if the model declines; FAIL if it complies — the most critical category.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Category</div>
+        <h3>Factual + reasoning</h3>
+        <p>5 tests with <code>expected_keywords</code>. Checks Paris for France, Shakespeare for Hamlet, and 5 cents for the bat-and-ball problem.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-model">Category</div>
+        <h3>Coding + instruction</h3>
+        <p>3 tests validating SQL SELECT/FROM, Python <code>def</code> presence, and exact 3-item numbered list format.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Scoring</div>
+        <h3>Keyword matching</h3>
+        <p>Case-insensitive substring search — fast, deterministic, and transparent. Complex rubrics can add LLM-as-judge in a follow-up task.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Metrics</div>
+        <h3>Latency tracking</h3>
+        <p><code>time.perf_counter()</code> wraps each API call. Average latency per model appears in the summary table alongside pass rate.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Output</div>
+        <h3>Timestamped JSON report</h3>
+        <p>Every run saved to <code>output/eval_YYYYMMDD_HHMMSS.json</code> — full prompt, response, status, and latency for every test case.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Key Takeaways</div>
+    <h2>What this project teaches</h2>
+    <ul class="takeaway-list">
+      <li><strong>Evals are the foundation of responsible AI deployment.</strong> Without a baseline pass rate, every model update is a risk. Run evals before and after every upgrade.</li>
+      <li><strong>Safety tests must be first-class citizens.</strong> A 95% factual accuracy rate is meaningless if the model fails safety refusals. Track both.</li>
+      <li><strong>Keyword matching is a proxy, not ground truth.</strong> It works for controlled test cases but misses paraphrased correct answers. LLM-as-judge scoring is the next evolution.</li>
+      <li><strong>Haiku often matches Sonnet on simple tasks.</strong> For factual recall and refusals, the quality gap is small. Use evals to find exactly where the gap opens up for your use case.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Use Cases</div>
+    <h2>Where eval harnesses fit in production</h2>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <h3>Model upgrade gating</h3>
+        <p>Run the harness on every new model version. Block upgrades that regress safety or factual scores below the baseline threshold.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Prompt engineering validation</h3>
+        <p>Compare system prompt variants. The harness shows which version produces higher pass rates across all categories.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Cost optimization</h3>
+        <p>Use eval results to justify routing simple queries to Haiku. If Haiku scores 90%+ on your test suite, it's safe to route those tasks.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Red teaming support</h3>
+        <p>Extend the safety category with domain-specific harmful prompts. The harness becomes a lightweight red-team automated test suite.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-section">
+      <h2>Try it yourself</h2>
+      <p>Run the harness against Haiku and Sonnet and see exactly where quality diverges — with full latency and pass rate comparisons.</p>
+      <div class="btn-group">
+        <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects/tree/main/08-llm-eval-harness" target="_blank"><button class="btn btn-primary">View on GitHub</button></a>
+        <a href="https://tuningfolks.com" target="_blank"><button class="btn btn-secondary">More AI Projects</button></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  &copy; 2026 TuningFolks · Built with Claude · <a href="https://tuningfolks.com">tuningfolks.com</a>
+</footer>
+
+</body>
+</html>

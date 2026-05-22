@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — Synthetic Data Generator | TuningFolks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #e8e8f0; line-height: 1.6; }
+    a { color: #3ecfcf; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav { background: #0f0f13; border-bottom: 1px solid #2a2a3a; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: #e8e8f0; }
+    .nav-brand span { color: #6c63ff; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.875rem; }
+    .nav-links a { color: #888; }
+    .nav-links a:hover { color: #e8e8f0; }
+
+    .hero { background: linear-gradient(135deg, #001a1a 0%, #002a1a 40%, #001a2a 100%); border-bottom: 1px solid #2a2a3a; padding: 5rem 2rem 4rem; text-align: center; }
+    .hero-badge { display: inline-block; background: #3ecfcf; color: #0f0f13; font-size: 0.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; max-width: 700px; margin: 0 auto 1.25rem; }
+    .hero h1 em { color: #3ecfcf; font-style: normal; }
+    .hero p { color: #aaa; max-width: 560px; margin: 0 auto 2rem; font-size: 1.1rem; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: #666; }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #2a2a3a; }
+    .stat-item { padding: 2rem; text-align: center; border-right: 1px solid #2a2a3a; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: #3ecfcf; }
+    .stat-label { font-size: 0.8rem; color: #888; margin-top: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; border-bottom: 1px solid #2a2a3a; }
+    section:last-child { border-bottom: none; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #3ecfcf; margin-bottom: .75rem; }
+    h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; }
+    p { color: #aaa; margin-bottom: 1rem; }
+
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .problem-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .problem-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .problem-card p { font-size: 0.9rem; color: #888; margin: 0; }
+    .problem-card .icon { font-size: 1.8rem; margin-bottom: .75rem; }
+
+    .arch-wrap { background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 2rem; margin-top: 2rem; overflow-x: auto; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .solution-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; transition: border-color .2s, transform .2s; }
+    .solution-card:hover { border-color: #3ecfcf; transform: translateY(-2px); }
+    .solution-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: .5rem; }
+    .solution-card p { font-size: 0.85rem; color: #888; margin: 0; }
+    .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .75rem; }
+    .tag-research { background: rgba(255,107,53,.15); color: #ff6b35; }
+    .tag-tool { background: rgba(62,207,207,.15); color: #3ecfcf; }
+    .tag-model { background: rgba(108,99,255,.15); color: #6c63ff; }
+
+    .takeaway-list { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+    .takeaway-list li { background: #15151d; border: 1px solid #2a2a3a; border-left: 3px solid #3ecfcf; border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; color: #ccc; font-size: 0.95rem; }
+
+    .use-case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .use-case-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .use-case-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .use-case-card p { font-size: 0.875rem; color: #888; margin: 0; }
+
+    .cta-section { text-align: center; background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 3rem 2rem; }
+    .cta-section h2 { margin-bottom: .75rem; }
+    .cta-section p { color: #888; margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: opacity .2s; }
+    .btn-primary { background: #3ecfcf; color: #0f0f13; }
+    .btn-secondary { background: transparent; color: #e8e8f0; border: 1px solid #2a2a3a; }
+    .btn:hover { opacity: .85; }
+
+    footer { border-top: 1px solid #2a2a3a; padding: 2rem; text-align: center; color: #555; font-size: 0.85rem; }
+
+    @media (max-width: 768px) {
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .problem-grid, .solution-grid, .use-case-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Tuning<span>Folks</span></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects" target="_blank">GitHub</a>
+    <a href="https://tuningfolks.com" target="_blank">AI Hub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Project 06 — Data Engineering</div>
+  <h1>Synthetic Data <em>Generator</em></h1>
+  <p>Generate realistic, privacy-safe CSV and JSON seed datasets on demand — no manual entry, no real PII, just Claude-crafted records ready for dev and testing.</p>
+  <div class="hero-meta">
+    <span>🤖 Claude Haiku</span>
+    <span>📊 CSV + JSON</span>
+    <span>🔒 Zero PII</span>
+    <span>📦 Python</span>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Dataset Types</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">60</div>
+    <div class="stat-label">Records Default</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">&lt;$0.02</div>
+    <div class="stat-label">Per Full Run</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Real User Data</div>
+  </div>
+</div>
+
+<div class="container">
+  <section>
+    <div class="section-label">The Challenge</div>
+    <h2>Development needs data you don't have yet</h2>
+    <p>New products ship with empty databases. Manual mock data creation is tedious and unrealistic. Real user data can't be used in dev environments due to privacy regulations. The result: developers test against 3 rows of "foo@bar.com" data.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">🔒</div>
+        <h3>Privacy compliance</h3>
+        <p>GDPR and CCPA prohibit using real customer data in dev/staging environments without explicit consent and anonymization.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🕰</div>
+        <h3>Manual effort</h3>
+        <p>Writing 50 realistic support tickets by hand takes hours. The data ends up repetitive and doesn't reflect real edge cases.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🧪</div>
+        <h3>Coverage gaps</h3>
+        <p>Hand-crafted test data misses rare categories: "critical + billing + frustrated" tickets that stress-test sorting and alerting logic.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🔄</div>
+        <h3>Schema churn</h3>
+        <p>As schemas evolve, seed scripts become stale. Regenerating from a prompt is faster than updating hardcoded fixtures.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Architecture</div>
+    <h2>Prompt → JSON → CSV / JSON files</h2>
+    <p>Each dataset spec lives in a Python dict with a count and a structured prompt. Claude returns a JSON array; the generator saves it as both CSV and JSON.</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 800 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="800" height="280" fill="#15151d" rx="12"/>
+
+        <!-- Dataset Specs -->
+        <rect x="20" y="60" width="150" height="160" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="95" y="85" text-anchor="middle" fill="#888" font-size="10" font-weight="700">DATASET SPECS</text>
+        <rect x="35" y="98" width="120" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="95" y="117" text-anchor="middle" fill="#3ecfcf" font-size="10">support_tickets</text>
+        <rect x="35" y="132" width="120" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="95" y="151" text-anchor="middle" fill="#3ecfcf" font-size="10">product_reviews</text>
+        <rect x="35" y="166" width="120" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="95" y="185" text-anchor="middle" fill="#3ecfcf" font-size="10">user_personas</text>
+
+        <!-- Arrow -->
+        <line x1="170" y1="140" x2="218" y2="140" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Claude Haiku -->
+        <rect x="220" y="90" width="160" height="100" rx="10" fill="#1a1a28" stroke="#3ecfcf" stroke-width="1.5"/>
+        <text x="300" y="115" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">CLAUDE HAIKU</text>
+        <text x="300" y="135" text-anchor="middle" fill="#e8e8f0" font-size="11">Prompt injection</text>
+        <text x="300" y="153" text-anchor="middle" fill="#888" font-size="10">Returns JSON array</text>
+        <text x="300" y="171" text-anchor="middle" fill="#555" font-size="10">max_tokens: 4096</text>
+
+        <!-- Arrow -->
+        <line x1="380" y1="140" x2="428" y2="140" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Parser -->
+        <rect x="430" y="90" width="130" height="100" rx="10" fill="#1a1a28" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="495" y="115" text-anchor="middle" fill="#6c63ff" font-size="10" font-weight="700">JSON PARSER</text>
+        <text x="495" y="135" text-anchor="middle" fill="#888" font-size="11">Strip code fences</text>
+        <text x="495" y="153" text-anchor="middle" fill="#888" font-size="11">json.loads()</text>
+        <text x="495" y="171" text-anchor="middle" fill="#555" font-size="10">Validate array</text>
+
+        <!-- Arrow -->
+        <line x1="560" y1="140" x2="608" y2="140" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Output -->
+        <rect x="610" y="60" width="160" height="160" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="690" y="85" text-anchor="middle" fill="#888" font-size="10" font-weight="700">seed_data/</text>
+        <rect x="625" y="98" width="130" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="690" y="117" text-anchor="middle" fill="#ff6b35" font-size="10">support_tickets.csv</text>
+        <rect x="625" y="132" width="130" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="690" y="151" text-anchor="middle" fill="#ff6b35" font-size="10">product_reviews.json</text>
+        <rect x="625" y="166" width="130" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="690" y="185" text-anchor="middle" fill="#ff6b35" font-size="10">user_personas.csv</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2a2a3a"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Implementation</div>
+    <h2>Three dataset types, extensible by design</h2>
+    <div class="solution-grid">
+      <div class="solution-card">
+        <div class="tag tag-tool">Dataset</div>
+        <h3>Support Tickets</h3>
+        <p>30 records with category, priority, sentiment, subject, and body. Covers all 5 ticket categories and all 4 priority levels.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Dataset</div>
+        <h3>Product Reviews</h3>
+        <p>20 reviews across 5 fictional AI hardware products. Ratings 1–5, verified flag, helpful_votes — mirrors real e-commerce schema.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Dataset</div>
+        <h3>User Personas</h3>
+        <p>10 B2B buyer personas with pain_points, goals, tools_used, and budget — ready for CRM import or marketing segmentation.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-model">Output</div>
+        <h3>Dual format</h3>
+        <p>Every dataset saved as both CSV (for spreadsheets and pandas) and JSON (for APIs and NoSQL seeding). Same data, two formats.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Pattern</div>
+        <h3>Fence stripping</h3>
+        <p>Claude sometimes wraps JSON in markdown code blocks. The parser strips <code>```json</code> fences before calling <code>json.loads()</code>.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Extensibility</div>
+        <h3>Add in 5 lines</h3>
+        <p>New datasets are a dict entry: <code>description</code>, <code>count</code>, <code>prompt</code>. No new functions needed — the loop handles it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Key Takeaways</div>
+    <h2>What this project teaches</h2>
+    <ul class="takeaway-list">
+      <li><strong>Prompt structure determines output quality.</strong> Specifying exact field names, value enumerations, and "Return ONLY valid JSON" eliminates most parsing errors.</li>
+      <li><strong>Always strip markdown fences.</strong> Claude may wrap JSON in code blocks depending on context. Check for triple-backtick and strip before parsing.</li>
+      <li><strong>4096 tokens supports ~30–50 records.</strong> For larger batches, paginate: generate 30 at a time and concatenate. The cost stays well under a cent.</li>
+      <li><strong>Synthetic data is not a privacy substitute.</strong> It's ideal for dev/test but requires real data for production model training where distribution matters.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Use Cases</div>
+    <h2>Where synthetic data generation fits</h2>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <h3>Database seeding</h3>
+        <p>Populate new staging environments with realistic records so devs can test filters, sorting, and pagination against real data shapes.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>UI development</h3>
+        <p>Design and build dashboards, tables, and charts against varied, realistic data before the real backend is ready.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>ML model training data</h3>
+        <p>Augment small real datasets or bootstrap a classifier when labelled examples are scarce — particularly useful for text categories.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Sales demos</h3>
+        <p>Generate demo-ready data that looks like a prospect's actual domain (e.g., retail tickets, healthcare personas) for sales presentations.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-section">
+      <h2>Try it yourself</h2>
+      <p>One command generates 60 realistic records across three formats. Extend with your own schema in minutes.</p>
+      <div class="btn-group">
+        <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects/tree/main/06-synthetic-data-generator" target="_blank"><button class="btn btn-primary">View on GitHub</button></a>
+        <a href="https://tuningfolks.com" target="_blank"><button class="btn btn-secondary">More AI Projects</button></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  &copy; 2026 TuningFolks · Built with Claude · <a href="https://tuningfolks.com">tuningfolks.com</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Claude Streaming UI</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f0f13; color: #e8e8f0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+  h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #fff; }
+  .controls { display: flex; gap: 12px; width: 100%; max-width: 720px; margin-bottom: 12px; }
+  select, textarea, button { border-radius: 10px; border: 1px solid #2a2a3a; background: #15151d; color: #e8e8f0; font-size: 14px; padding: 10px 14px; }
+  select { flex-shrink: 0; }
+  textarea { width: 100%; max-width: 720px; height: 100px; resize: vertical; }
+  button { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 700; cursor: pointer; padding: 10px 24px; flex-shrink: 0; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .send-row { display: flex; gap: 12px; width: 100%; max-width: 720px; margin-top: 8px; }
+  .output { width: 100%; max-width: 720px; min-height: 200px; background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 20px; margin-top: 16px; line-height: 1.7; }
+  .output h1,.output h2,.output h3 { color: #fff; margin: 1rem 0 .5rem; }
+  .output p { margin-bottom: .75rem; color: #c8c8d0; }
+  .output code { background: #1e1e2e; padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #3ecfcf; }
+  .output pre { background: #1e1e2e; padding: 14px; border-radius: 8px; overflow-x: auto; margin: .75rem 0; }
+  .output pre code { background: none; padding: 0; color: #e8e8f0; }
+  .output ul, .output ol { padding-left: 1.5rem; margin-bottom: .75rem; color: #c8c8d0; }
+  .footer { margin-top: 10px; font-size: 12px; color: #555; text-align: right; width: 100%; max-width: 720px; }
+  .cursor { display: inline-block; width: 8px; height: 16px; background: #6c63ff; animation: blink .7s infinite; vertical-align: text-bottom; margin-left: 2px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+<h1>⚡ Claude Streaming UI</h1>
+<div class="controls">
+  <select id="system">
+    <option value="assistant">General Assistant</option>
+    <option value="code">Code Reviewer</option>
+    <option value="summarizer">Summarizer</option>
+  </select>
+</div>
+<textarea id="prompt" placeholder="Ask anything..."></textarea>
+<div class="send-row">
+  <button id="send" onclick="sendPrompt()">Send</button>
+</div>
+<div class="output" id="output"><span style="color:#555">Response will appear here...</span></div>
+<div class="footer" id="footer"></div>
+
+<script>
+let raw = '';
+
+async function sendPrompt() {
+  const prompt = document.getElementById('prompt').value.trim();
+  if (!prompt) return;
+  const system = document.getElementById('system').value;
+  const btn = document.getElementById('send');
+  const out = document.getElementById('output');
+  const footer = document.getElementById('footer');
+
+  btn.disabled = true;
+  raw = '';
+  out.innerHTML = '<span class="cursor"></span>';
+  footer.textContent = '';
+
+  const res = await fetch('/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, system }),
+  });
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value);
+    for (const line of chunk.split('\n')) {
+      if (!line.startsWith('data: ')) continue;
+      const text = line.slice(6);
+      if (text.startsWith('__DONE__')) {
+        const [, tokens, elapsed] = text.split('__');
+        footer.textContent = `${tokens} tokens · ${elapsed}s`;
+        out.innerHTML = marked.parse(raw);
+      } else {
+        raw += text;
+        out.innerHTML = marked.parse(raw) + '<span class="cursor"></span>';
+      }
+    }
+  }
+  btn.disabled = false;
+}
+
+document.getElementById('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendPrompt();
+});
+</script>
+</body>
+</html>

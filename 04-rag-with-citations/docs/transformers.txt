@@ -1,0 +1,18 @@
+Attention Is All You Need — Summary
+
+The Transformer model was introduced in the paper "Attention Is All You Need" by Vaswani et al. (2017). It replaced recurrent neural networks (RNNs) with a mechanism called self-attention, which allows the model to weigh the importance of different words in a sequence regardless of their distance from each other.
+
+The core innovation is the scaled dot-product attention mechanism. Given queries Q, keys K, and values V, attention is computed as:
+Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) * V
+
+where d_k is the dimension of the key vectors. The scaling factor prevents gradients from vanishing when d_k is large.
+
+Multi-head attention runs this mechanism h times in parallel with different learned projections, allowing the model to attend to information from different representation subspaces at different positions.
+
+The Transformer architecture consists of an encoder and decoder. The encoder processes the input sequence and produces contextual representations. The decoder generates the output sequence, attending to both its own previous outputs and the encoder representations.
+
+Positional encodings are added to input embeddings since self-attention has no inherent notion of position. The original paper used sinusoidal encodings of varying frequencies.
+
+The Transformer enabled models like BERT, GPT, and T5, and became the foundation for the large language model revolution. Its parallelisability over sequence length (unlike RNNs) made it dramatically faster to train on modern hardware.
+
+Key hyperparameters include the number of layers, attention heads, model dimension (d_model), and feed-forward dimension. The original paper used 6 layers, 8 heads, d_model=512, and d_ff=2048.

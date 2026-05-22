@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — AI News Aggregator + Tagger | TuningFolks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #e8e8f0; line-height: 1.6; }
+    a { color: #3ecfcf; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav { background: #0f0f13; border-bottom: 1px solid #2a2a3a; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: #e8e8f0; }
+    .nav-brand span { color: #6c63ff; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.875rem; }
+    .nav-links a { color: #888; }
+    .nav-links a:hover { color: #e8e8f0; }
+
+    .hero { background: linear-gradient(135deg, #0a0a1a 0%, #12102a 40%, #0a1a20 100%); border-bottom: 1px solid #2a2a3a; padding: 5rem 2rem 4rem; text-align: center; }
+    .hero-badge { display: inline-block; background: #6c63ff; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; max-width: 700px; margin: 0 auto 1.25rem; }
+    .hero h1 em { color: #6c63ff; font-style: normal; }
+    .hero p { color: #aaa; max-width: 560px; margin: 0 auto 2rem; font-size: 1.1rem; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: #666; }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #2a2a3a; }
+    .stat-item { padding: 2rem; text-align: center; border-right: 1px solid #2a2a3a; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: #6c63ff; }
+    .stat-label { font-size: 0.8rem; color: #888; margin-top: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; border-bottom: 1px solid #2a2a3a; }
+    section:last-child { border-bottom: none; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6c63ff; margin-bottom: .75rem; }
+    h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; }
+    p { color: #aaa; margin-bottom: 1rem; }
+
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .problem-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .problem-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .problem-card p { font-size: 0.9rem; color: #888; margin: 0; }
+    .problem-card .icon { font-size: 1.8rem; margin-bottom: .75rem; }
+
+    .arch-wrap { background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 2rem; margin-top: 2rem; overflow-x: auto; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    .solution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .solution-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; transition: border-color .2s, transform .2s; }
+    .solution-card:hover { border-color: #6c63ff; transform: translateY(-2px); }
+    .solution-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: .5rem; }
+    .solution-card p { font-size: 0.85rem; color: #888; margin: 0; }
+    .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .75rem; }
+    .tag-research { background: rgba(255,107,53,.15); color: #ff6b35; }
+    .tag-tool { background: rgba(62,207,207,.15); color: #3ecfcf; }
+    .tag-model { background: rgba(108,99,255,.15); color: #6c63ff; }
+
+    .takeaway-list { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+    .takeaway-list li { background: #15151d; border: 1px solid #2a2a3a; border-left: 3px solid #6c63ff; border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; color: #ccc; font-size: 0.95rem; }
+
+    .use-case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2rem; }
+    .use-case-card { background: #15151d; border: 1px solid #2a2a3a; border-radius: 12px; padding: 1.5rem; }
+    .use-case-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .use-case-card p { font-size: 0.875rem; color: #888; margin: 0; }
+
+    .cta-section { text-align: center; background: #15151d; border: 1px solid #2a2a3a; border-radius: 16px; padding: 3rem 2rem; }
+    .cta-section h2 { margin-bottom: .75rem; }
+    .cta-section p { color: #888; margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: opacity .2s; }
+    .btn-primary { background: #6c63ff; color: #fff; }
+    .btn-secondary { background: transparent; color: #e8e8f0; border: 1px solid #2a2a3a; }
+    .btn:hover { opacity: .85; }
+
+    footer { border-top: 1px solid #2a2a3a; padding: 2rem; text-align: center; color: #555; font-size: 0.85rem; }
+
+    @media (max-width: 768px) {
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .problem-grid, .solution-grid, .use-case-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Tuning<span>Folks</span></div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects" target="_blank">GitHub</a>
+    <a href="https://tuningfolks.com" target="_blank">AI Hub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Project 09 — News Intelligence</div>
+  <h1>AI News Aggregator <em>+ Tagger</em></h1>
+  <p>Fetch RSS feeds from 5 major AI sources in parallel, classify each article, summarize it in 2 sentences, and extract keyword tags — all with Claude Haiku.</p>
+  <div class="hero-meta">
+    <span>📰 5 RSS Sources</span>
+    <span>🏷 AI Tagging</span>
+    <span>⚡ Parallel Fetch</span>
+    <span>📦 Python</span>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="stat-num">5</div>
+    <div class="stat-label">RSS Sources</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">6</div>
+    <div class="stat-label">Categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">2</div>
+    <div class="stat-label">Output Formats</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">&lt;$0.05</div>
+    <div class="stat-label">Per Full Run</div>
+  </div>
+</div>
+
+<div class="container">
+  <section>
+    <div class="section-label">The Challenge</div>
+    <h2>AI news is too fragmented to follow manually</h2>
+    <p>AI moves fast. Anthropic, OpenAI, Google, HuggingFace, and TechCrunch each post multiple updates per day. Reading every source manually takes an hour. Most articles lack consistent categorization. Teams building AI products miss critical safety or model announcements.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">📡</div>
+        <h3>Multiple sources</h3>
+        <p>5+ major AI publishers with no unified feed. Each uses different RSS structure — some RSS 2.0, some Atom, some both.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🏷</div>
+        <h3>No consistent taxonomy</h3>
+        <p>A new model announcement, a safety paper, and a developer tool release all look the same in a raw feed. Classification is manual.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">📝</div>
+        <h3>Long articles, short attention</h3>
+        <p>Blog posts run 800–3000 words. Teams need 2 sentences — not a 5-minute read — to decide if something is relevant.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">⏱</div>
+        <h3>Time-sensitive decisions</h3>
+        <p>A new model or API change may require immediate action — updated prompts, cost renegotiation, or a competitor response.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Architecture</div>
+    <h2>Parallel fetch → parse → AI tag → output</h2>
+    <p>Feeds are fetched concurrently with <code style="background:#1a1a28;padding:.1rem .4rem;border-radius:4px;color:#6c63ff;">ThreadPoolExecutor</code>. Both RSS and Atom formats are parsed with stdlib <code>xml.etree.ElementTree</code>. Each item is tagged by Claude Haiku. Output is JSON and rendered HTML.</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 820 300" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="820" height="300" fill="#15151d" rx="12"/>
+
+        <!-- RSS Sources -->
+        <rect x="20" y="30" width="140" height="240" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="90" y="55" text-anchor="middle" fill="#888" font-size="10" font-weight="700">RSS SOURCES</text>
+        <rect x="30" y="65" width="120" height="22" rx="4" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="90" y="81" text-anchor="middle" fill="#6c63ff" font-size="9">Anthropic</text>
+        <rect x="30" y="93" width="120" height="22" rx="4" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="90" y="109" text-anchor="middle" fill="#6c63ff" font-size="9">Hugging Face</text>
+        <rect x="30" y="121" width="120" height="22" rx="4" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="90" y="137" text-anchor="middle" fill="#6c63ff" font-size="9">OpenAI</text>
+        <rect x="30" y="149" width="120" height="22" rx="4" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="90" y="165" text-anchor="middle" fill="#6c63ff" font-size="9">TechCrunch AI</text>
+        <rect x="30" y="177" width="120" height="22" rx="4" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="90" y="193" text-anchor="middle" fill="#6c63ff" font-size="9">Google AI Blog</text>
+        <text x="90" y="240" text-anchor="middle" fill="#555" font-size="9">ThreadPoolExecutor</text>
+        <text x="90" y="255" text-anchor="middle" fill="#555" font-size="9">max_workers=4</text>
+
+        <!-- Arrow -->
+        <line x1="160" y1="150" x2="205" y2="150" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Parser -->
+        <rect x="207" y="100" width="130" height="100" rx="10" fill="#1a1a28" stroke="#3ecfcf" stroke-width="1.5"/>
+        <text x="272" y="125" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">RSS + ATOM</text>
+        <text x="272" y="143" text-anchor="middle" fill="#3ecfcf" font-size="10" font-weight="700">PARSER</text>
+        <text x="272" y="163" text-anchor="middle" fill="#888" font-size="10">xml.etree</text>
+        <text x="272" y="181" text-anchor="middle" fill="#555" font-size="9">dedup by URL</text>
+
+        <!-- Arrow -->
+        <line x1="337" y1="150" x2="382" y2="150" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Claude Haiku -->
+        <rect x="384" y="80" width="150" height="140" rx="10" fill="#1a1a28" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="459" y="108" text-anchor="middle" fill="#6c63ff" font-size="10" font-weight="700">CLAUDE HAIKU</text>
+        <text x="459" y="126" text-anchor="middle" fill="#888" font-size="10">Classify category</text>
+        <text x="459" y="144" text-anchor="middle" fill="#888" font-size="10">Write 2-sentence</text>
+        <text x="459" y="160" text-anchor="middle" fill="#888" font-size="10">summary</text>
+        <text x="459" y="178" text-anchor="middle" fill="#888" font-size="10">Extract 3-5 tags</text>
+        <text x="459" y="200" text-anchor="middle" fill="#555" font-size="9">Returns JSON</text>
+
+        <!-- Arrow -->
+        <line x1="534" y1="150" x2="579" y2="150" stroke="#2a2a3a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Output -->
+        <rect x="581" y="60" width="218" height="180" rx="10" fill="#1a1a28" stroke="#2a2a3a" stroke-width="1.5"/>
+        <text x="690" y="85" text-anchor="middle" fill="#888" font-size="10" font-weight="700">OUTPUT (output/)</text>
+        <rect x="593" y="97" width="193" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="690" y="116" text-anchor="middle" fill="#3ecfcf" font-size="10">digest_TIMESTAMP.json</text>
+        <rect x="593" y="133" width="193" height="28" rx="6" fill="#0f0f13" stroke="#2a2a3a"/>
+        <text x="690" y="152" text-anchor="middle" fill="#3ecfcf" font-size="10">digest_TIMESTAMP.html</text>
+        <text x="690" y="200" text-anchor="middle" fill="#555" font-size="9">Rich CLI table display</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2a2a3a"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Implementation</div>
+    <h2>Parallel fetch, dual-format parser, AI enrichment</h2>
+    <div class="solution-grid">
+      <div class="solution-card">
+        <div class="tag tag-tool">Fetch</div>
+        <h3>ThreadPoolExecutor</h3>
+        <p>All 5 feeds fetched concurrently. Wall time is dominated by the slowest feed, not the sum of all feeds.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Parse</div>
+        <h3>RSS + Atom support</h3>
+        <p>Standard RSS uses <code>item</code> elements. Atom uses namespaced <code>entry</code> elements. Both are handled by the same parser with a fallback.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-model">AI</div>
+        <h3>Claude Haiku tagging</h3>
+        <p>Classifies into 6 categories, writes a 2-sentence summary, and extracts 3-5 keyword tags. Returns structured JSON in one call.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Dedup</div>
+        <h3>URL-based deduplication</h3>
+        <p>Some articles appear in multiple feeds. A seen-URL set eliminates duplicates before tagging — saving API calls and cost.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-tool">Output</div>
+        <h3>HTML digest</h3>
+        <p>Inline-styled dark-theme HTML with category badges and tag chips. Open in any browser — no server, no dependencies.</p>
+      </div>
+      <div class="solution-card">
+        <div class="tag tag-research">Cost</div>
+        <h3>~$0.05 per full run</h3>
+        <p>25 items × ~250 input tokens + ~150 output tokens = ~10k tokens total. At Haiku pricing, that's under $0.05.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Key Takeaways</div>
+    <h2>What this project teaches</h2>
+    <ul class="takeaway-list">
+      <li><strong>Parallel I/O is critical for feed aggregators.</strong> Sequential fetching of 5 feeds at 2s each = 10s. Concurrent = ~2s. Use <code>ThreadPoolExecutor</code> or <code>asyncio.gather</code> for HTTP-bound work.</li>
+      <li><strong>Both RSS 2.0 and Atom must be handled.</strong> Most blogs use one or the other, not both. Check for <code>item</code> elements first, then fall back to namespaced <code>entry</code> Atom elements.</li>
+      <li><strong>Deduplication before LLM calls saves money.</strong> Cross-source overlap is common. Always deduplicate by URL before hitting the API — not after.</li>
+      <li><strong>Prompt specificity prevents JSON parsing failures.</strong> "Return JSON only, no markdown" combined with a template reduces fence-stripping edge cases significantly.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Use Cases</div>
+    <h2>Where AI news aggregation fits</h2>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <h3>Internal team digests</h3>
+        <p>Run as a cron job and post the HTML digest to Slack or email — an automated AI briefing for product and engineering teams.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Competitive intelligence</h3>
+        <p>Monitor competitor blog feeds and classify every post as model/product/research. Know when a competitor launches something before it trends.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Newsletter content pipeline</h3>
+        <p>Feed tagged articles into a newsletter CMS. Human editor curates; AI does the 80% grunt work of summarization and categorization.</p>
+      </div>
+      <div class="use-case-card">
+        <h3>Database seeding</h3>
+        <p>Run daily and insert tagged records into a Postgres table. This is exactly how TuningFolks' own news feed is powered.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-section">
+      <h2>Try it yourself</h2>
+      <p>Run it once and get a categorized, summarized AI news digest in under 30 seconds — saved as both JSON and HTML.</p>
+      <div class="btn-group">
+        <a href="https://github.com/tuningfolks-public/Hands-on-AI-Projects/tree/main/09-news-aggregator-ai-tagger" target="_blank"><button class="btn btn-primary">View on GitHub</button></a>
+        <a href="https://tuningfolks.com" target="_blank"><button class="btn btn-secondary">More AI Projects</button></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  &copy; 2026 TuningFolks · Built with Claude · <a href="https://tuningfolks.com">tuningfolks.com</a>
+</footer>
+
+</body>
+</html>
