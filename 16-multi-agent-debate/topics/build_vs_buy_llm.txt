@@ -1,0 +1,12 @@
+Should we build and host our own open-source LLM instead of paying for Claude/GPT APIs?
+
+Context:
+- Company: Series B AI startup, 18-month runway, ~60 engineers
+- Current API spend: $47k/month on Claude + GPT-4o, growing 18% month-over-month
+- Proposed alternative: Fine-tune Llama 3.1 70B on proprietary data, self-host on AWS
+- Engineering estimate: 3 senior ML engineers x 5 months to build + $8k/month infra ongoing
+- Data advantage: 3 years of proprietary interaction logs — competitors don't have this
+- Risk: Model quality may lag frontier models by 6-12 months as Anthropic/OpenAI continue improving
+- Board pressure: "AI costs are eating our gross margin — we need a path to <15% of revenue"
+
+Decision: Invest the engineering resources to build, fine-tune, and self-host our own model.

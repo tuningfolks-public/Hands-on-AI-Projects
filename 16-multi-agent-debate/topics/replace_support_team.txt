@@ -1,0 +1,11 @@
+Should we replace our junior customer support team with an AI agent?
+
+Context:
+- Company: 200-person B2B SaaS, 12 junior support agents handling ~800 tickets/day
+- AI pilot results: resolves 65% of tickets automatically at 1/10th the cost per ticket
+- The 35% the AI fails on are the most complex, emotionally sensitive, and relationship-critical
+- Current churn rate: 4.2% annually. Top churn reason cited: "poor support experience"
+- Cost: 12 agents at $55k fully-loaded = $660k/year. AI at scale = ~$65k/year
+- Timeline pressure: CFO has flagged support headcount in the upcoming board review
+
+Decision: Replace all 12 junior agents with the AI system, with 2 senior agents for escalations.

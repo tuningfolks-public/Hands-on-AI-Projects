@@ -1,0 +1,13 @@
+Should we ship our AI credit-scoring feature even though we cannot explain its individual decisions?
+
+Context:
+- Company: Fintech lending platform, regulated under ECOA and Fair Credit Reporting Act
+- The AI model: 23% more accurate than our current rule-based system (fewer defaults)
+- The problem: It's a gradient boosting ensemble — we can provide SHAP feature importance globally
+  but cannot reliably explain why a specific individual was declined in plain English
+- Legal review: Counsel says it is technically compliant today but flags regulatory trend toward explainability
+- Competitive pressure: Two competitors launched similar models in Q1; one is already at 31% accuracy gain
+- Customer impact: Better accuracy = 12% more applicants approved who would have been wrongly declined
+- Downside scenario: A regulator challenge or class action could cost $2-8M and 18 months of distraction
+
+Decision: Ship the AI scoring model now, with a "factors that influenced your decision" disclosure that uses global SHAP values, not individual explanations.
