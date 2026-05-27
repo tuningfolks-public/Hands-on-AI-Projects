@@ -1,0 +1,27 @@
+Should developers abandon proprietary AI APIs and migrate to open-source local models?
+
+Background:
+In May 2026, Microsoft revoked Azure OpenAI API access for thousands of developers across multiple
+regions without prior warning, citing "policy reviews" and "usage violations." Developers woke up
+to 401 errors in production. Simultaneously, OpenAI raised GPT-4o pricing by 40%, Anthropic moved
+Claude Sonnet to a higher pricing tier, and Google restricted Gemini Pro access for free-tier users.
+The message from Big Tech was clear: AI access is a privilege, not a right — and it can be taken
+away overnight.
+
+Current Pricing Reality (as of May 2026):
+- GPT-4o: $2.50 / 1M input tokens, $10.00 / 1M output tokens
+- Claude Sonnet 4.6: $3.00 / 1M input tokens, $15.00 / 1M output tokens
+- Gemini 1.5 Pro: $1.25 / 1M input tokens, $5.00 / 1M output tokens
+- Mistral 7B via Ollama (local): $0.00 — runs on a MacBook M2 or modest GPU
+- Llama 3.1 8B via Ollama (local): $0.00 — 8GB RAM, CPU-only capable
+- Quality benchmark (MMLU): GPT-4o ~88%, Claude Sonnet ~87%, Mistral 7B ~63%
+
+Developer Impact:
+- Startups spending $15-80k/month on AI APIs with no contractual SLA on access
+- Microsoft revocation affected CI/CD pipelines, customer-facing features, internal tools
+- No compensation, no migration window — just a policy email and dead endpoints
+- Enterprise legal teams now flagging proprietary API data exposure as compliance risk
+
+The question every developer team is debating right now:
+Should we migrate to open-source local models (Mistral, Llama, Phi) to eliminate vendor dependency,
+or accept the cost and access risk of proprietary APIs in exchange for frontier model quality?

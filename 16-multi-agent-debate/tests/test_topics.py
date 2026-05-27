@@ -11,6 +11,7 @@ EXPECTED_FILES = [
     "replace_support_team.txt",
     "build_vs_buy_llm.txt",
     "ship_black_box.txt",
+    "ai_api_cost_crisis.txt",
 ]
 
 
@@ -46,4 +47,8 @@ class TestTopicFiles:
 
     def test_topics_count(self):
         txt_files = list(TOPICS_DIR.glob("*.txt"))
-        assert len(txt_files) == 3
+        assert len(txt_files) == 4
+
+    def test_ai_api_cost_crisis_contains_key_context(self):
+        content = (TOPICS_DIR / "ai_api_cost_crisis.txt").read_text()
+        assert any(word in content for word in ["Microsoft", "API", "Ollama", "open-source"])

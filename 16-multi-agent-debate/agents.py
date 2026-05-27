@@ -1,7 +1,9 @@
 import json
+import os
 import ollama
 
 DEFAULT_MODEL = "mistral"
+DEFAULT_OPENAI_JUDGE_MODEL = "gpt-4o-mini"
 
 PROPONENT_SYSTEM = """You are a persuasive advocate assigned to argue FOR a given position.
 Your job is NOT to be balanced — make the strongest possible case FOR your side.
@@ -72,6 +74,8 @@ class OpponentAgent:
 
 
 class JudgeAgent:
+    """Ollama-backed judge (local, free)."""
+
     def __init__(self, model: str = DEFAULT_MODEL):
         self.model = model
 
@@ -90,4 +94,49 @@ class JudgeAgent:
                 "Return ONLY the JSON object, nothing else."
             )
             raw2 = chat(self.model, JUDGE_SYSTEM, retry)
+            return json.loads(_strip_fences(raw2))
+
+
+class OpenAIJudgeAgent:
+    """OpenAI-backed judge — higher reasoning quality for final verdict."""
+
+    def __init__(self, model: str = DEFAULT_OPENAI_JUDGE_MODEL):
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise ImportError("Run: pip install openai")
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if not api_key:
+            raise EnvironmentError("OPENAI_API_KEY environment variable not set.")
+        from openai import OpenAI
+        self.client = OpenAI(api_key=api_key)
+        self.model = model
+
+    def evaluate(self, topic: str, transcript: str) -> dict:
+        prompt = (
+            f"TOPIC: {topic}\n\nFULL DEBATE TRANSCRIPT:\n{transcript}\n\n"
+            "Evaluate the debate and return your verdict as a JSON object only."
+        )
+        messages = [
+            {"role": "system", "content": JUDGE_SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            response_format={"type": "json_object"},  # guarantees valid JSON
+        )
+        raw = response.choices[0].message.content.strip()
+        try:
+            return json.loads(_strip_fences(raw))
+        except json.JSONDecodeError:
+            retry_messages = messages + [
+                {"role": "assistant", "content": raw},
+                {"role": "user", "content": "That was not valid JSON. Return ONLY the JSON object."},
+            ]
+            raw2 = self.client.chat.completions.create(
+                model=self.model,
+                messages=retry_messages,
+                response_format={"type": "json_object"},
+            ).choices[0].message.content.strip()
             return json.loads(_strip_fences(raw2))
